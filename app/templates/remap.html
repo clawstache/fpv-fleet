@@ -1,0 +1,28 @@
+{% extends "base.html" %}
+{% block title %}Remap · {{ d.name }}{% endblock %}
+{% block content %}
+<h1>Restore / port-remap helper <span class="muted small">{{ d.name }}</span></h1>
+<p class="small muted">Read-only generator: pick an old dump and describe the new board; get a CLI paste file with <code>resource</code>/board lines removed and <code>serial</code> lines remapped by function. You paste it yourself — the app never talks to the FC.</p>
+<form class="stack" method="post" action="/drone/{{ key }}/remap">
+  <label>Source dump <select name="snap">{% for s in snaps %}<option {{ 'selected' if s.name == form.snap }}>{{ s.name }}</option>{% endfor %}</select></label>
+  <label>New board target name <input name="target_board" value="{{ form.target_board }}" placeholder="e.g. MATEKF722SE" required></label>
+  <label>UARTs on the new board (comma-separated) <input name="uarts" value="{{ form.uarts }}"></label>
+  <div class="row">
+    <label>RX (serial RX) → <select name="rx"><option value="">keep</option>{% for u in form.uarts.split(',') %}<option {{ 'selected' if u.strip()|upper == form.rx|upper }}>{{ u.strip()|upper }}</option>{% endfor %}</select></label>
+    <label>MSP / DisplayPort → <select name="msp"><option value="">keep</option>{% for u in form.uarts.split(',') %}<option {{ 'selected' if u.strip()|upper == form.msp|upper }}>{{ u.strip()|upper }}</option>{% endfor %}</select></label>
+    <label>GPS → <select name="gps"><option value="">keep</option>{% for u in form.uarts.split(',') %}<option {{ 'selected' if u.strip()|upper == form.gps|upper }}>{{ u.strip()|upper }}</option>{% endfor %}</select></label>
+    <label>ESC sensor → <select name="esc"><option value="">keep</option>{% for u in form.uarts.split(',') %}<option {{ 'selected' if u.strip()|upper == form.esc|upper }}>{{ u.strip()|upper }}</option>{% endfor %}</select></label>
+    <label>SmartAudio/Tramp → <select name="vtx"><option value="">keep</option>{% for u in form.uarts.split(',') %}<option {{ 'selected' if u.strip()|upper == form.vtx|upper }}>{{ u.strip()|upper }}</option>{% endfor %}</select></label>
+  </div>
+  <div class="row"><button class="primary" type="submit">Generate</button><button type="submit" name="download" value="1">Download .txt</button></div>
+</form>
+{% if result %}
+<h2>Warnings ({{ result.warnings|length }})</h2>
+<ul class="lint">{% for w in result.warnings %}<li class="yellow"><span class="dot"></span><div>{{ w }}</div></li>{% endfor %}</ul>
+{% if result.dropped %}<details><summary>{{ result.dropped|length }} dropped lines (resource / board-specific)</summary><pre>{{ result.dropped|join('\n') }}</pre></details>{% endif %}
+<h2>Serial lines</h2><pre>{{ result.serial_lines|join('\n') }}</pre>
+<h2>Paste file ({{ result.kept }} lines kept)</h2>
+<pre id="paste">{{ result.text }}</pre>
+<button class="small" onclick="navigator.clipboard.writeText(document.getElementById('paste').innerText)">Copy</button>
+{% endif %}
+{% endblock %}

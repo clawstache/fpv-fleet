@@ -1,0 +1,14 @@
+{% extends "base.html" %}
+{% block title %}Spend{% endblock %}
+{% block content %}
+<h1>Spend per drone</h1>
+<p class="small muted">Sum of <code>price × qty</code> from parts.yaml. "Spent" = any status except wishlist/ordered; "planned" = wishlist + ordered. Parts without a price are not counted.</p>
+<div class="tbl"><table><tr><th>Drone</th><th class="num">Spent</th><th class="num">Planned</th><th class="num">Priced parts</th></tr>
+{% for k, v in spend.by_drone.items() %}<tr><td>{% if k in drones|map(attribute='key')|list %}<a href="/drone/{{ k }}?tab=parts">{{ k }}</a>{% else %}{{ k }}{% endif %}</td><td class="num">{{ v.spent|money }}</td><td class="num">{{ v.planned|money }}</td><td class="num">{{ v.n }}</td></tr>{% endfor %}
+<tr><th>Total</th><th class="num">{{ total_spent|money }}</th><th class="num">{{ total_planned|money }}</th><th></th></tr>
+</table></div>
+<h2>By repair</h2>
+{% if spend.by_repair %}<div class="tbl"><table><tr><th>Repair</th><th>Title</th><th class="num">Parts total</th></tr>
+{% for rid, t in spend.by_repair.items() %}<tr><td><a href="/repairs/{{ rid }}">{{ rid }}</a></td><td>{{ repairs[rid].title if rid in repairs else '?' }}</td><td class="num">{{ t|money }}</td></tr>{% endfor %}</table></div>
+{% else %}<p class="muted">No priced parts linked to repairs.</p>{% endif %}
+{% endblock %}

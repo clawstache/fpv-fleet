@@ -1,0 +1,16 @@
+<div id="job" {% if not job.done %}hx-get="/snapshot/job/{{ job.id }}" hx-trigger="every 1s" hx-swap="outerHTML"{% endif %}>
+<div class="card" style="margin-top:.8rem">
+  <div class="row">
+    {% if not job.done %}<span class="spinner"></span> <strong>running… {{ job.elapsed|int }} s</strong>
+    {% elif job.timed_out %}<span class="badge bad">timed out after {{ job.elapsed|int }} s</span>
+    {% elif job.returncode == 0 %}<span class="badge ok">done in {{ job.elapsed|round(1) }} s</span>
+    {% else %}<span class="badge bad">failed (rc {{ job.returncode }})</span>{% endif %}
+    {% if info.drone %}<span class="badge info">detected: {% for d in drones if d.key == info.drone %}{{ d.name }}{% else %}{{ info.drone }}{% endfor %}{% if info.craft %} ({{ info.craft }}){% endif %}</span>{% endif %}
+    {% if info.summary %}<span class="badge muted">{{ info.summary }}</span>{% endif %}
+  </div>
+  {% if info.saved %}<p class="small mono">saved {{ info.saved }}{% if info.drone %} · <a href="/drone/{{ info.drone }}?tab=config">open config</a>{% endif %}</p>{% endif %}
+  {% if info.changes %}<div class="diff">{% for c in info.changes %}<div class="{{ 'add' if c.kind == '+' else 'del' }}">{{ c.kind }} {{ c.line }}</div>{% endfor %}</div>{% endif %}
+  {% if info.message %}<pre class="small">{{ info.message }}</pre>{% endif %}
+  <details><summary class="small">raw output ({{ job.lines|length }} lines)</summary><pre class="small">{{ job.output }}</pre></details>
+</div>
+</div>

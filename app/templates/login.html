@@ -1,0 +1,11 @@
+{% extends "base.html" %}
+{% block title %}Login{% endblock %}
+{% block content %}
+<h1>Fleet token</h1>
+{% if error %}<div class="err">{{ error }}</div>{% endif %}
+<form class="stack" method="post" action="/login">
+  <input type="hidden" name="next" value="{{ next }}">
+  <label>Token <input type="password" name="token" autofocus autocomplete="current-password"></label>
+  <button class="primary" type="submit">Enter</button>
+</form>
+{% endblock %}

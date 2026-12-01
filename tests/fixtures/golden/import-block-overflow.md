@@ -1,0 +1,42 @@
+- **2026-01-12** snapshot `2026-01-12_090000.txt` (BF 2025.12.1): 41 line(s) changed
+    - `- set failsafe_procedure = DROP`
+    - `+ beacon RX_SET`
+    - `+ aux 2 35 2 1700 2100 0 0`
+    - `+ aux 3 13 3 1700 2100 0 0`
+    - `+ adjrange 0 0 1 900 1250 12 1 0 0`
+    - `+ adjrange 1 0 1 1350 1650 12 1 0 0`
+    - `+ adjrange 2 0 1 1750 2100 12 1 0 0`
+    - `+ set failsafe_procedure = GPS-RESCUE`
+    - `+ set crashflip_rate = 12`
+    - `+ set gps_set_home_point_once = ON`
+    - `+ set osd_displayport_device = MSP`
+    - `+ set rateprofile_name = cruise`
+    - `+ set thr_expo = 30`
+    - `+ set roll_rc_rate = 12`
+    - `+ set pitch_rc_rate = 12`
+    - `+ set yaw_rc_rate = 11`
+    - `+ set roll_expo = 45`
+    - `+ set pitch_expo = 45`
+    - `+ set yaw_expo = 40`
+    - `+ set throttle_limit_type = SCALE`
+    - `+ set throttle_limit_percent = 75`
+    - `+ set rateprofile_name = sport`
+    - `+ set thr_mid = 30`
+    - `+ set thr_expo = 30`
+    - `+ set roll_rc_rate = 14`
+    - `+ set pitch_rc_rate = 14`
+    - `+ set yaw_rc_rate = 13`
+    - `+ set roll_expo = 40`
+    - `+ set pitch_expo = 40`
+    - `+ set yaw_expo = 35`
+    - `+ set throttle_limit_type = SCALE`
+    - `+ set throttle_limit_percent = 90`
+    - `+ set rateprofile_name = race`
+    - `+ set thr_mid = 30`
+    - `+ set thr_expo = 20`
+    - `+ set roll_rc_rate = 16`
+    - `+ set pitch_rc_rate = 16`
+    - `+ set yaw_rc_rate = 15`
+    - `+ set roll_expo = 35`
+    - `+ set pitch_expo = 35`
+    - …1 more (full diff: `/drone/demo-5in?tab=config&a=2026-01-10_180500.txt&b=2026-01-12_090000.txt`)

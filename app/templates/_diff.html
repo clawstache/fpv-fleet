@@ -1,0 +1,4 @@
+<div id="diff">
+<p class="small muted mono">{{ a }} → {{ b }} · {{ rows|length }} change{{ 's' if rows|length != 1 }}</p>
+<div class="diff">{% for r in rows %}<div class="{{ 'add' if r.kind == '+' else 'del' }}">{{ r.kind }} {{ r.line }}</div>{% else %}<div class="muted">(no change)</div>{% endfor %}</div>
+</div>

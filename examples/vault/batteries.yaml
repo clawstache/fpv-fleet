@@ -1,0 +1,23 @@
+# Battery packs. id = the label written on the pack.
+# status: active | storage | retired | damaged ; chemistry: lipo | lihv | liion
+# ir_mohm: [{date, cells: [..]}] from the charger; events: [{date, event}] (charged|storage|flown)
+- id: 6S-1300-A
+  cells: 6
+  capacity_mah: 1300
+  chemistry: lipo
+  brand: Example
+  bought: 2025-10-01
+  status: active
+  drones: [demo-5in]
+  cycles: 12
+  ir_mohm: [{date: 2026-01-11, cells: [3.1, 3.0, 3.2, 3.1, 3.0, 3.1]}]
+  notes: ""
+- id: 2S-450-A
+  cells: 2
+  capacity_mah: 450
+  chemistry: lihv
+  status: storage
+  drones: [demo-whoop]
+  cycles: 40
+  ir_mohm: []
+  notes: ""

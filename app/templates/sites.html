@@ -1,0 +1,18 @@
+{% extends "base.html" %}
+{% block title %}Sites{% endblock %}
+{% block content %}
+<h1>Flying sites</h1>
+{% if sites %}<div class="tbl"><table><tr><th>Site</th><th>Coords</th><th>Rules / permits</th><th>Last flown</th><th></th></tr>
+{% for s in sites %}<tr><td><strong>{{ s.name }}</strong><div class="small muted mono">{{ s.id }}</div>{% if s.notes %}<div class="small">{{ s.notes }}</div>{% endif %}</td><td class="mono small">{% if s.lat is defined and s.lat is not none %}{{ s.lat }}, {{ s.lon }}{% endif %}</td><td class="small">{{ s.rules or '' }}{% if s.permit %}<div><strong>permit:</strong> {{ s.permit }}</div>{% endif %}</td><td>{{ s.last_flown or '—' }}</td><td><a class="btn small" href="/sites?edit={{ s.id }}">edit</a></td></tr>
+{% if edit == s.id %}<tr><td colspan="5"><form class="stack" method="post" action="/sites/{{ s.id }}"><label>Name <input name="name" value="{{ s.name }}"></label><div class="row"><label>Lat <input name="lat" value="{{ s.lat if s.lat is defined and s.lat is not none else '' }}" inputmode="decimal"></label><label>Lon <input name="lon" value="{{ s.lon if s.lon is defined and s.lon is not none else '' }}" inputmode="decimal"></label></div><label>Rules <textarea name="rules">{{ s.rules or '' }}</textarea></label><label>Permit (phone / number) <input name="permit" value="{{ s.permit or '' }}"></label><label>Notes <input name="notes" value="{{ s.notes or '' }}"></label><label>Last flown <input name="last_flown" type="date" value="{{ s.last_flown or '' }}"></label><button class="primary" type="submit">Save</button></form></td></tr>{% endif %}
+{% endfor %}</table></div>{% else %}<p class="muted">No sites yet.</p>{% endif %}
+<h2>Add site</h2>
+<form class="stack" method="post" action="/sites">
+  <label>Name <input name="name" required></label>
+  <div class="row"><label>Lat <input name="lat" inputmode="decimal"></label><label>Lon <input name="lon" inputmode="decimal"></label></div>
+  <label>Rules (permits, airspace notes…) <textarea name="rules"></textarea></label>
+  <label>Permit contact / number <input name="permit"></label>
+  <label>Notes <input name="notes"></label>
+  <button class="primary" type="submit">Add (commits sites.yaml)</button>
+</form>
+{% endblock %}

@@ -1,0 +1,28 @@
+# Optional: docker compose up -d
+#
+# Required in your shell or a .env file next to this file:
+#   FLEET_VAULT=/path/to/your/vault          the vault directory on the host (a git repository)
+# and ONE of:
+#   FLEET_TOKEN=<long random string>         require a login (recommended)
+#   FLEET_ALLOW_NO_TOKEN=1                   no login: anyone who can reach the port can edit the vault
+# Without either the app refuses to start and says so in `docker compose logs`.
+# Optional: FLEET_BASE_URL, FLEET_ALLOWED_HOSTS (see the README). `docker compose ps` shows the health
+# check from the Dockerfile (GET /healthz inside the container).
+#
+# Run as the owner of the vault so its files and commits stay yours:
+#   FLEET_UID=$(id -u) FLEET_GID=$(id -g) docker compose up -d
+services:
+  fleet-app:
+    build: .
+    user: "${FLEET_UID:-1000}:${FLEET_GID:-1000}"
+    # Published on the host's loopback only. To serve your network, change this to "8787:8787".
+    ports: ["127.0.0.1:8787:8787"]
+    environment:
+      FLEET_VAULT: /vault
+      FLEET_TOKEN: "${FLEET_TOKEN:-}"
+      FLEET_ALLOW_NO_TOKEN: "${FLEET_ALLOW_NO_TOKEN:-}"
+      FLEET_BASE_URL: "${FLEET_BASE_URL:-}"
+      FLEET_ALLOWED_HOSTS: "${FLEET_ALLOWED_HOSTS:-}"
+    volumes:
+      - "${FLEET_VAULT:?set FLEET_VAULT to your vault directory}:/vault"
+    restart: on-failure:5

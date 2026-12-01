@@ -1,0 +1,43 @@
+{% extends "base.html" %}
+{% block title %}{{ p.name }}{% endblock %}
+{% block content %}
+<div class="row"><h1 class="grow">{{ p.name }}</h1><span class="badge {{ p.status|badge }}">{{ p.status }}</span><a class="btn small" href="/parts/{{ p.id }}?edit=1">Edit</a></div>
+<dl class="kv">
+  <dt>ID</dt><dd class="mono">{{ p.id }}</dd>
+  <dt>Category</dt><dd>{{ p.category }}</dd>
+  <dt>Qty</dt><dd>{{ p.qty }}</dd>
+  {% if p.drone %}<dt>Drone</dt><dd><a href="/drone/{{ p.drone }}?tab=parts">{{ p.drone }}</a></dd>{% endif %}
+  {% if p.for_drone %}<dt>For drone</dt><dd><a href="/drone/{{ p.for_drone }}">{{ p.for_drone }}</a></dd>{% endif %}
+  {% if p.repair %}<dt>Repair</dt><dd><a href="/repairs/{{ p.repair }}">{{ p.repair }}</a>{% if repair %} — {{ repair.title }} ({{ repair.status }}){% endif %}</dd>{% endif %}
+  {% if p.vendor or p.url %}<dt>Vendor</dt><dd>{% if p.url|http_url %}<a href="{{ p.url|http_url }}" rel="noopener noreferrer">{{ p.vendor or p.url }}</a>{% else %}{{ p.vendor or p.url }}{% endif %}</dd>{% endif %}
+  {% if p.price is not none %}<dt>Price</dt><dd>{{ p.price|money }} each · {{ p.total|money }} total</dd>{% endif %}
+  {% if p.ordered %}<dt>Ordered</dt><dd>{{ p.ordered }}{% if p.eta %} → ETA {{ p.eta }}{% endif %}</dd>{% endif %}
+  {% if p.received %}<dt>Received</dt><dd>{{ p.received }}</dd>{% endif %}
+  {% if p.tracking %}<dt>Tracking</dt><dd>{% if p.tracking_url %}<a href="{{ p.tracking_url }}" rel="noopener">{{ p.tracking }}</a>{% else %}{{ p.tracking }}{% endif %}</dd>{% endif %}
+  {% if p.notes %}<dt>Notes</dt><dd>{{ p.notes }}</dd>{% endif %}
+</dl>
+{% if p.status in ('ordered', 'wishlist') %}
+<form class="inline" method="post" action="/parts/{{ p.id }}" style="margin:.6rem 0">
+  <input name="tracking" value="{{ p.tracking or '' }}" placeholder="tracking # (TBA…, 1Z…, USPS, FedEx)" style="flex:1;min-width:14rem">
+  <input name="eta" type="date" value="{{ p.eta or '' }}" title="ETA">
+  {% if p.status == 'wishlist' %}<input type="hidden" name="status" value="ordered">{% endif %}
+  <button type="submit">{{ 'Save tracking' if p.status == 'ordered' else 'Mark ordered + tracking' }}</button>
+</form>
+{% endif %}
+<div class="row" style="margin:.8rem 0">
+  {% if p.status == 'ordered' %}<form method="post" action="/parts/{{ p.id }}/receive"><button class="primary" type="submit">Mark received</button></form>{% endif %}
+  {% if p.status != 'installed' %}<form class="inline" method="post" action="/parts/{{ p.id }}/install"><select name="drone">{% for d in drones %}<option value="{{ d.key }}" {{ 'selected' if d.key == (p.drone or p.for_drone) }}>{{ d.name }}</option>{% endfor %}</select><input name="note" placeholder="note"><button type="submit">Install (logs to drone changelog)</button></form>{% endif %}
+  <form class="inline" method="post" action="/parts/{{ p.id }}/move"><select name="to"><option value="spares">→ spares</option>{% for d in drones %}<option value="{{ d.key }}">→ {{ d.name }}</option>{% endfor %}</select><input name="note" placeholder="donor from… / why"><button type="submit">Move</button></form>
+  {% if p.status == 'wishlist' %}<form method="post" action="/parts/{{ p.id }}"><input type="hidden" name="status" value="ordered"><button type="submit">Mark ordered</button></form>{% endif %}
+</div>
+{% if p.history %}<h2>History</h2><ul class="small">{% for h in p.history %}<li>{{ h.date }}: {{ h.from }} → {{ h.to }}{% if h.note %} — {{ h.note }}{% endif %}</li>{% endfor %}</ul>{% endif %}
+
+<h2>Component settings</h2>
+<p class="small muted">Free-form key/value records stored under <code>components:</code> for this part in parts.yaml — e.g. ESC: firmware, kv, poles, timing, pwm, startup_power, reversed; RX: model, version, packet_rate (never the bind phrase); VTX: model, fw, channel, power; GPS: model, baud, compass.</p>
+<form class="stack" method="post" action="/parts/{{ p.id }}/components">
+  {% for k, v in (p.components or {}).items() %}<label>{{ k }} <input name="comp_{{ k }}" value="{{ v }}"></label>{% endfor %}
+  <div class="row"><input name="new_key" placeholder="new key (e.g. firmware)" list="compkeys"><input name="new_value" placeholder="value"></div>
+  <datalist id="compkeys"><option value="firmware"><option value="version"><option value="kv"><option value="poles"><option value="timing"><option value="pwm_khz"><option value="startup_power"><option value="reversed_motors"><option value="model"><option value="packet_rate"><option value="channel"><option value="power_mw"><option value="baud"><option value="compass"><option value="radio_model"></datalist>
+  <button type="submit">Save settings</button>
+</form>
+{% endblock %}

@@ -1,0 +1,28 @@
+{% extends "base.html" %}
+{% block title %}Setup{% endblock %}
+{% block content %}
+<h1>Setup & vault health</h1>
+<dl class="kv">
+  <dt>Vault</dt><dd><code>{{ settings.vault }}</code> {% if is_git %}<span class="badge ok">git</span>{% else %}<span class="badge bad">not a git repo — writes will not be committed</span>{% endif %}</dd>
+  <dt>fleet.json</dt><dd>{% if has_fleet %}{{ drones|length }} drone{{ 's' if drones|length != 1 }}{% else %}<span class="badge warn">missing</span> create it in the vault to add drones (schema in the README; <code>examples/vault</code> is a starting point){% endif %}</dd>
+  <dt>Host snapshot tool</dt><dd>{% if settings.tool %}<code>{{ settings.tool }}</code> {% if tool_ok %}<span class="badge ok">executable</span>{% else %}<span class="badge warn">missing / not executable</span>{% endif %}{% else %}<span class="muted">off (<code>FLEET_TOOL</code> unset; Web Serial and paste import work without it)</span>{% endif %}</dd>
+  <dt>Token</dt><dd>{% if settings.token %}set{% elif settings.allow_no_token %}none — anyone who can reach this address can edit the vault (<code>FLEET_ALLOW_NO_TOKEN</code>){% else %}none — only this computer is served{% endif %}</dd>
+  <dt>Index DB</dt><dd><code>{{ settings.db }}</code> (rebuildable cache)</dd>
+  <dt>parts.yaml</dt><dd>{{ parts_count }} entries{% if errors %} <span class="badge bad">{{ errors|length }} validation errors</span><ul class="small">{% for e in errors %}<li>{{ e }}</li>{% endfor %}</ul>{% else %} <span class="badge ok">valid</span>{% endif %}</dd>
+</dl>
+<h2>Seed files</h2>
+{% if missing %}
+<p>Missing: {% for m in missing %}<code>{{ m }}</code> {% endfor %}</p>
+<form method="post" action="/setup/seed"><button class="primary" type="submit">Create seed files (one commit)</button></form>
+<p class="small muted">Creates empty <code>batteries.yaml</code> / <code>sites.yaml</code>. parts.yaml, notes and repair tickets are never generated.</p>
+{% else %}<p class="muted">All seed files present.</p>{% endif %}
+<h2>Uncommitted vault changes</h2>
+{% if dirty %}
+<p class="small">The app refuses to write to a file with pending changes (409). Adopt commits that file as-is so the app can edit it; Obsidian edits are kept.</p>
+<div class="tbl"><table>{% for f in dirty %}<tr><td><code>{{ f }}</code></td><td><form method="post" action="/vault/adopt" class="inline"><input type="hidden" name="file" value="{{ f }}"><input type="hidden" name="next" value="/setup"><button class="small" type="submit">adopt</button></form></td></tr>{% endfor %}</table></div>
+{% else %}<p class="muted">Clean.</p>{% endif %}
+<h2>Roadmap</h2>
+<p class="small muted">Ideas, not features: <a href="/phase2/firmware">Firmware tracker</a> · <a href="/phase2/notifications">Notifications</a> · <a href="/phase2/blackbox">Blackbox analysis</a></p>
+<h2>API</h2>
+<p class="small">JSON endpoints under <code>/api/…</code> (<a href="/api/docs">docs</a>); send the token as <code>Authorization: Bearer</code> or <code>X-Fleet-Token</code>.</p>
+{% endblock %}

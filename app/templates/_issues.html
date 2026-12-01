@@ -1,0 +1,7 @@
+<div id="issues">
+{% for i in issues %}
+<label class="check {{ 'done' if i.done }}"><input type="checkbox" {{ 'checked' if i.done }} hx-post="/drone/{{ key }}/issues/toggle" hx-vals='{"index": {{ i.index }}}' hx-target="#issues"><span>{{ i.text|mdi }}</span></label>
+{% else %}<p class="muted">No issues listed.</p>{% endfor %}
+<form class="inline" hx-post="/drone/{{ key }}/issues/add" hx-target="#issues" method="post" action="/drone/{{ key }}/issues/add" style="margin-top:.6rem">
+  <input name="text" placeholder="new issue" required style="flex:1;min-width:14rem"><button class="primary" type="submit">Add</button></form>
+</div>

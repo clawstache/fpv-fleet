@@ -1,0 +1,15 @@
+{% extends "base.html" %}
+{% block title %}Flight {{ f.date }}{% endblock %}
+{% block content %}
+<div class="row"><h1 class="grow">Flight · <a href="/drone/{{ f.drone }}">{{ f.drone }}</a></h1><span class="badge {{ f.outcome|badge }}">{{ f.outcome }}</span></div>
+{% if repair_url %}<div class="warnbox">Outcome <strong>{{ f.outcome }}</strong> — <a class="btn primary" href="{{ repair_url }}">Open repair ticket (pre-filled)</a></div>{% endif %}
+<dl class="kv">
+  <dt>Date</dt><dd>{{ f.date }}</dd>
+  <dt>Pack</dt><dd>{% if f.battery %}<a href="/batteries/{{ f.battery }}">{{ f.battery }}</a>{% else %}—{% endif %}</dd>
+  <dt>Site</dt><dd>{{ f.site or '—' }}</dd>
+  <dt>Duration</dt><dd>{{ (f.duration_s or 0) // 60 }} min {{ (f.duration_s or 0) % 60 }} s</dd>
+  <dt>Notes</dt><dd>{{ f.notes or '—' }}</dd>
+  <dt>Folder</dt><dd><code>{{ f.rel }}</code></dd>
+  {% if f.files %}<dt>Files</dt><dd>{% for n in f.files %}<a href="/flights/{{ f.drone }}/{{ f.dir }}/{{ n|urlq }}">{{ n }}</a>{{ ', ' if not loop.last }}{% endfor %}</dd>{% endif %}
+</dl>
+{% endblock %}

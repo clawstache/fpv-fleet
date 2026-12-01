@@ -1,0 +1,6 @@
+{
+  "demo-3in":   {"name": "Demo 3.5\" — Sparrow", "board_name": "FLYWOOF405S_AIO", "craft_name": "Sparrow", "note": "Demo 3in - Sparrow.md"},
+  "demo-5in":   {"name": "Demo 5\" — Kestrel", "board_name": "MATEKF722SE", "craft_name": "Kestrel", "note": "Demo 5in - Kestrel.md"},
+  "demo-10in":  {"name": "Demo 10\" long range", "board_name": "KAKUTEH7", "note": "Demo 10in long range.md"},
+  "demo-whoop": {"name": "Demo whoop", "board_name": "", "note": "Demo whoop.md"}
+}

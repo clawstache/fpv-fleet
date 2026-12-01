@@ -1,0 +1,93 @@
+version
+# Betaflight / STM32F405 (S405) 2025.12.0 Nov 28 2025 / 08:09:10 (0f1e2d3c4) MSP API: 1.47
+# config rev: 9c8b7a6
+# board: manufacturer_id: FLWO, board_name: FLYWOOF405S_AIO
+
+# diff all
+
+# version
+# Betaflight / STM32F405 (S405) 2025.12.0 Nov 28 2025 / 08:09:10 (0f1e2d3c4) MSP API: 1.47
+# config rev: 9c8b7a6
+
+# start the command batch
+batch start
+
+# reset configuration to default settings
+defaults nosave
+
+board_name FLYWOOF405S_AIO
+manufacturer_id FLWO
+mcu_id 0031005a3136470b31383437
+signature 
+
+# name: Sparrow
+
+# feature
+feature GPS
+feature OSD
+
+# serial
+serial UART1 131073 115200 57600 0 115200
+serial UART3 64 115200 57600 0 115200
+serial UART5 2 115200 115200 0 115200
+
+# beacon
+beacon RX_LOST
+
+# aux
+aux 0 0 0 1700 2100 0 0
+aux 1 36 4 1700 2100 0 0
+
+# master
+set acc_calibration = -8,41,-4071,1
+set align_board_yaw = 45
+set dshot_bidir = ON
+set motor_output_reordering = 2,3,0,1,4,5,6,7
+set failsafe_procedure = GPS-RESCUE
+set small_angle = 180
+set gps_ublox_use_galileo = ON
+set craft_name = Sparrow
+set pilot_name = DEMOPILOT
+
+profile 0
+
+# profile 0
+set dterm_lpf1_dyn_min_hz = 68
+set dterm_lpf1_dyn_max_hz = 135
+set p_pitch = 52
+set d_pitch = 44
+set p_roll = 48
+set d_roll = 38
+
+profile 1
+
+profile 2
+
+profile 3
+
+# restore original profile selection
+profile 0
+
+rateprofile 0
+
+rateprofile 1
+
+rateprofile 2
+
+rateprofile 3
+
+battery_profile 0
+
+battery_profile 1
+
+battery_profile 2
+
+# restore original rateprofile selection
+rateprofile 0
+
+# restore original battery_profile selection
+battery_profile 0
+
+# save configuration
+save
+# 

@@ -1,0 +1,64 @@
+{% extends "base.html" %}
+{% block title %}Dashboard{% endblock %}
+{% block content %}
+<div class="row">
+  <h1 class="grow">Fleet</h1>
+  <span class="usb">{% include "_usb.html" %}</span>
+  <a class="btn primary" href="/snapshot">Snapshot</a>
+  <a class="btn" href="/flights/new">Log flight</a>
+</div>
+{% if seed_missing %}<div class="warnbox">First run: <a href="/setup">set up</a> seed files ({{ seed_missing|join(', ') }}).</div>{% endif %}
+{% if dirty %}<div class="warnbox small">Vault has uncommitted changes ({{ dirty|length }} file{{ 's' if dirty|length != 1 }}): {{ dirty[:4]|join(', ') }}{% if dirty|length > 4 %}…{% endif %}. The app refuses to write to those files until they are committed (<a href="/setup">adopt</a>).</div>{% endif %}
+
+{% if not cards %}<div class="warnbox">No drones yet. Add them to <code>fleet.json</code> in the vault (schema in the README), or start from a copy of <code>examples/vault</code>. <a href="/setup">Setup</a> shows what the app sees.</div>{% endif %}
+<div class="cards">
+{% for c in cards %}
+  <div class="card">
+    <div class="row"><h2 class="grow"><a href="/drone/{{ c.drone.key }}">{{ c.drone.name }}</a></h2>
+      {% if c.grounded %}<span class="badge bad">GROUNDED</span>{% endif %}
+      {% if c.flight_ready == 'not-ready' %}<span class="badge bad">not flight-ready</span>{% elif c.flight_ready == 'unrecorded' %}<span class="badge warn" title="commissioning checklist not recorded">no commissioning record</span>{% else %}<span class="badge ok">flight-ready</span>{% endif %}
+    </div>
+    <div class="sub mono">{{ c.fc }} · {{ c.fw }}</div>
+    <div class="sub">snapshot: {% if c.last_snapshot %}{{ c.last_snapshot|age }} ({{ c.snapshot_count }}){% else %}none{% endif %}</div>
+    <div class="row" style="margin-top:.5rem">
+      <a class="badge {{ 'warn' if c.issues_open else 'muted' }}" href="/drone/{{ c.drone.key }}?tab=issues">{{ c.issues_open }} open issue{{ 's' if c.issues_open != 1 }}</a>
+      {% for r in c.repairs_open %}<a class="badge {{ r.status|badge }}" href="/repairs/{{ r.id }}">{{ r.id }} {{ r.status }}</a>{% endfor %}
+      {% if c.lint_red %}<a class="badge bad" href="/drone/{{ c.drone.key }}?tab=config">{{ c.lint_red }} lint red</a>{% endif %}
+      {% if c.lint_yellow %}<a class="badge warn" href="/drone/{{ c.drone.key }}?tab=config">{{ c.lint_yellow }} yellow</a>{% endif %}
+      {% if c.drift %}<a class="badge bad" href="/drone/{{ c.drone.key }}?tab=config">switch drift</a>{% endif %}
+      {% if c.bom_count %}<a class="badge muted" href="/drone/{{ c.drone.key }}?tab=parts">{{ c.bom_count }} parts</a>{% endif %}
+    </div>
+    <div class="row" style="margin-top:.6rem">
+      <a class="btn small" href="/flights/new?drone={{ c.drone.key }}">Log flight</a>
+      <a class="btn small" href="/repairs/new?drone={{ c.drone.key }}">New repair</a>
+      <a class="btn small" href="/drone/{{ c.drone.key }}?tab=config">Config</a>
+    </div>
+  </div>
+{% endfor %}
+{% if radio %}
+  <div class="card">
+    <h2><a href="{{ radio.url }}">{{ radio.name }}</a></h2>
+    <ul class="small" style="padding-left:1.1rem;margin:.3rem 0">{% for b in radio.bullets %}<li>{{ b|mdi }}</li>{% endfor %}</ul>
+    {% if radio.backups %}<div class="sub">backups: {% for b in radio.backups %}<code>{{ b.name }}</code> {% endfor %}</div>{% endif %}
+  </div>
+{% endif %}
+</div>
+
+<div class="split" style="margin-top:1rem">
+  <div>
+    <h2>On order</h2>
+    {% if orders %}<div class="tbl"><table><tr><th>Part</th><th>For</th><th>ETA</th><th></th></tr>
+    {% for p in orders %}<tr><td><a href="/parts/{{ p.id }}">{{ p.name }}</a>{% if p.tracking_url %} · <a href="{{ p.tracking_url }}" rel="noopener">track</a>{% endif %}</td><td>{{ p.any_drone or '—' }}</td><td>{{ p.eta or '?' }}</td>
+      <td><form method="post" action="/parts/{{ p.id }}/receive"><input type="hidden" name="next" value="/"><button class="small" type="submit">received</button></form></td></tr>{% endfor %}
+    </table></div>{% else %}<p class="muted">Nothing on order. <a href="/shopping">Orders & wishlist</a></p>{% endif %}
+    <h2>Battery care</h2>
+    {% if battery_flags %}<ul>{% for b in battery_flags %}<li><a href="/batteries/{{ b.id }}">{{ b.id }}</a>: {% for f in b.care %}<span class="badge {{ f.level|badge }}">{{ f.text }}</span> {% endfor %}</li>{% endfor %}</ul>
+    {% else %}<p class="muted">No pack needs attention. <a href="/batteries">Batteries</a></p>{% endif %}
+  </div>
+  <div>
+    <h2>Recent vault commits</h2>
+    <ul class="small changelog">{% for c in commits %}<li><span class="d">{{ c.date }}</span><code>{{ c.hash }}</code> {{ c.subject }}</li>{% endfor %}</ul>
+    {% if runner.running() %}<p><span class="spinner"></span> snapshot running — <a href="/snapshot">watch</a></p>{% endif %}
+  </div>
+</div>
+{% endblock %}

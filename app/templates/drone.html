@@ -1,0 +1,154 @@
+{% extends "base.html" %}
+{% block title %}{{ d.name }}{% endblock %}
+{% block content %}
+<div class="row">
+  <h1 class="grow">{{ d.name }}</h1>
+  {% if open_repairs %}<span class="badge bad">GROUNDED</span>{% endif %}
+  {% if flight_ready == 'not-ready' %}<a class="badge bad" href="/drone/{{ key }}?tab=checklists">not flight-ready</a>{% elif flight_ready == 'unrecorded' %}<a class="badge warn" href="/drone/{{ key }}?tab=checklists">no commissioning record</a>{% else %}<span class="badge ok">flight-ready</span>{% endif %}
+  {% if drift %}<a class="badge bad" href="/drone/{{ key }}?tab=config">switch drift</a>{% endif %}
+  <a class="btn small" href="/flights/new?drone={{ key }}">Log flight</a>
+  <a class="btn small" href="/repairs/new?drone={{ key }}">New repair</a>
+</div>
+<div class="sub mono small">{{ d.key }} · {{ (dump.board_name if dump else d.board_name) or '?' }}{% if dump %} · BF {{ dump.version }} ({{ dump.mcu }}){% endif %}{% if dump and dump.craft_name %} · craft "{{ dump.craft_name }}"{% endif %}{% if snaps %} · snapshot {{ snaps[0].time|age }}{% endif %}</div>
+{% if dirty %}<div class="warnbox small">Note has uncommitted changes in the vault (<code>{{ dirty }}</code>) — edits from the app will be refused (409) until they are committed.
+<form method="post" action="/vault/adopt" class="inline" style="margin-top:.3rem"><input type="hidden" name="file" value="{{ d.note }}"><input type="hidden" name="next" value="/drone/{{ key }}?tab={{ tab }}"><button class="small" type="submit">Adopt (commit as-is)</button></form></div>{% endif %}
+
+<nav class="tabs">{% for t in tabs %}<a href="/drone/{{ key }}?tab={{ t }}" class="{{ 'on' if t == tab }}">{{ t|capitalize }}{% if t == 'issues' %} ({{ issues|rejectattr('done')|list|length }}){% elif t == 'repairs' and open_repairs %} ({{ open_repairs|length }}){% elif t == 'config' and lint %}{% set reds = lint|selectattr('level','equalto','red')|list %}{% if reds %} ●{% endif %}{% endif %}</a>{% endfor %}</nav>
+
+{# ------------------------------------------------------------------ overview #}
+{% if tab == 'overview' %}
+<div class="split">
+  <div class="note">{{ overview_md|md }}</div>
+  <div>
+    {% if dump %}
+    <h2>Betaflight at a glance <a class="small" href="/drone/{{ key }}?tab=config">config →</a></h2>
+    <dl class="kv">
+      <dt>Failsafe</dt><dd>{{ dump.failsafe_procedure }}</dd>
+      <dt>Switches</dt><dd>{% for a in dump.aux %}<span class="badge muted" title="{{ a.raw }}">{{ a.aux }} {{ a.mode_name }}</span> {% endfor %}{% if not dump.aux %}none{% endif %}</dd>
+      <dt>Ports</dt><dd>{% for s in dump.serial %}<span class="badge muted" title="mask {{ s.mask }}">{{ s.port }} {{ s.functions|join('+') }}</span> {% endfor %}</dd>
+      <dt>Features</dt><dd>{{ dump.features|join(', ') or '—' }}</dd>
+      <dt>DShot</dt><dd>{{ dump.get('motor_pwm_protocol','DSHOT600 (default)') }} · bidir {{ dump.get('dshot_bidir','OFF') }} · poles {{ dump.get('motor_poles','14 (default)') }}</dd>
+    </dl>
+    {% if lint %}<h3>Lint</h3><ul class="lint">{% for i in lint if i.level in ('red','yellow') %}<li class="{{ i.level }}"><span class="dot"></span><div><strong>{{ i.check }}</strong> — {{ i.detail }}{% if i.raw %}<small class="mono">{{ i.raw }}</small>{% endif %}</div></li>{% else %}<li class="green"><span class="dot"></span><div>all green</div></li>{% endfor %}</ul>{% endif %}
+    {% else %}<p class="muted">No Betaflight snapshot yet. <a href="/snapshot">Take one</a> with the quad on USB.</p>{% endif %}
+
+    <h2>Build sheet <a class="small" href="/drone/{{ key }}?tab=parts">parts →</a></h2>
+    {% set inst = bom.installed + bom.in_stock + bom.damaged + bom.other %}
+    {% if inst %}<div class="tbl"><table>{% for p in inst %}<tr><td><span class="badge muted">{{ p.category }}</span></td><td><a href="/parts/{{ p.id }}">{{ p.name }}</a>{% if p.qty != 1 %} ×{{ p.qty }}{% endif %}{% if p.components %}<div class="small muted">{% for k, v in p.components.items() %}{{ k }}: {{ v }}{{ ' · ' if not loop.last }}{% endfor %}</div>{% endif %}{% if p.notes %}<div class="small muted">{{ p.notes }}</div>{% endif %}</td><td><span class="badge {{ p.status|badge }}">{{ p.status }}</span></td></tr>{% endfor %}</table></div>
+    {% else %}<p class="muted">No parts assigned in parts.yaml.</p>{% endif %}
+
+    <h2>Port / wiring map</h2>
+    {% if ports %}<div class="tbl"><table><tr><th>Port</th><th>Betaflight</th><th>Note</th></tr>{% for r in ports %}<tr><td class="mono">{{ r.port }}</td><td>{{ r.functions|join(' + ') or '—' }}{% if r.mask is not none %} <span class="muted small mono" title="raw function mask">[{{ r.mask }}]{% if not r.verified %} ?{% endif %}</span>{% endif %}</td><td class="small">{{ r.note|mdi }}</td></tr>{% endfor %}</table></div>
+    {% else %}<p class="muted">No serial ports in dump and no <code>## Ports</code> section in the note.</p>{% endif %}
+  </div>
+</div>
+
+{# ------------------------------------------------------------------ config #}
+{% elif tab == 'config' %}
+{% if not dump %}<p class="muted">No snapshots. <a class="btn" href="/snapshot">Snapshot</a></p>{% else %}
+<div class="split">
+<div>
+  <h2>Snapshots ({{ snaps|length }})</h2>
+  <div class="tbl"><table>{% for s in snaps %}<tr><td class="mono"><a href="/drone/{{ key }}/config/{{ s.name }}">{{ s.name }}</a></td><td class="small muted">{{ s.time|age }}</td><td><a class="small" href="/drone/{{ key }}/config/{{ s.name }}?download=1">download</a></td></tr>{% endfor %}</table></div>
+  <p><a class="btn small" href="/snapshot">Take snapshot</a> <a class="btn small" href="/drone/{{ key }}/remap">Restore / port-remap helper</a></p>
+
+  <h2>Lint & fleet standard</h2>
+  <ul class="lint">{% for i in lint %}<li class="{{ i.level }}"><span class="dot"></span><div><strong>{{ i.check }}</strong> — {{ i.detail }}{% if i.raw %}<small class="mono">{{ i.raw }}</small>{% endif %}</div></li>{% endfor %}</ul>
+
+  <h2>Switches (aux)</h2>
+  <div class="tbl"><table><tr><th>AUX</th><th>Mode</th><th>Range</th><th>Raw</th></tr>
+  {% for a in dump.aux %}<tr><td>{{ a.aux }} <span class="muted small">{{ a.rc_channel }}</span></td><td>{{ a.mode_name }}{% if not a.verified %} <span class="muted small" title="mode id not verified against Betaflight source">(id {{ a.mode_id }})</span>{% endif %}</td><td class="mono">{{ a.low }}–{{ a.high }}</td><td class="mono small muted">{{ a.raw }}</td></tr>{% endfor %}
+  {% for r in dump.adjranges %}<tr><td>{{ r.aux }}</td><td>adjustment: {{ r.function_name }}</td><td class="mono">{{ r.low }}–{{ r.high }}</td><td class="mono small muted">{{ r.raw }}</td></tr>{% endfor %}
+  </table></div>
+
+  <h2>Serial ports</h2>
+  <div class="tbl"><table><tr><th>Port</th><th>Functions</th><th>Mask</th><th>Bauds</th><th>Note</th></tr>{% for r in ports %}<tr><td class="mono">{{ r.port }}</td><td>{{ r.functions|join(' + ') or '—' }}</td><td class="mono">{{ r.mask if r.mask is not none else '' }}{% if not r.verified %} <span class="muted" title="bit not verified against serial.h">?</span>{% endif %}</td><td class="small muted">{{ r.bauds }}</td><td class="small">{{ r.note|mdi }}</td></tr>{% endfor %}</table></div>
+</div>
+<div>
+  <h2>Key settings</h2>
+  <div class="tbl"><table><tr><th>Setting</th><th>Value</th></tr>
+  <tr><td>board / firmware</td><td class="mono">{{ dump.board_name }} · {{ dump.version }} · {{ dump.mcu }} · {{ dump.build_date }}</td></tr>
+  <tr><td>features</td><td>{{ dump.features|join(', ') or '—' }}</td></tr>
+  <tr><td>beacon</td><td>{{ dump.beacons|join(', ') or '—' }}</td></tr>
+  <tr><td>sensors</td><td>GPS {{ 'yes' if dump.has_gps else 'no' }} · mag {{ 'configured' if dump.has_mag else 'none/default' }} · baro {{ dump.baro_status }}</td></tr>
+  {% for r in key_settings %}<tr><td class="mono">{{ r.name }}</td><td class="mono {{ 'muted' if r.default }}">{{ r.value }}</td></tr>{% endfor %}
+  </table></div>
+  <p class="small muted">"default (…)" = not in <code>diff all</code>; the default values shown are best-effort and unverified.</p>
+
+  <h2>Rate profiles</h2>
+  <div class="tbl"><table><tr><th>#</th><th>Name</th><th>RC rate R/P/Y</th><th>Expo</th><th>Thr limit</th><th>thr_expo</th></tr>{% for rp in rateprofiles %}<tr><td>{{ rp.index }}{% if rp.index == dump.active_rateprofile %} ●{% endif %}</td><td>{{ rp.name }}</td><td class="mono">{{ rp.rc_rate }}</td><td class="mono">{{ rp.expo }}</td><td class="mono">{{ rp.throttle_limit }}</td><td class="mono">{{ rp.thr_expo }}</td></tr>{% endfor %}</table></div>
+
+  {% if components %}<h2>Component settings</h2>
+  {% for p in components %}<h3><a href="/parts/{{ p.id }}">{{ p.name }}</a></h3><dl class="kv">{% for k, v in p.components.items() %}<dt>{{ k }}</dt><dd>{{ v }}</dd>{% endfor %}</dl>{% endfor %}{% endif %}
+
+  <h2>Diff</h2>
+  <form class="inline" method="get" action="/drone/{{ key }}"><input type="hidden" name="tab" value="config">
+    <label>from <select name="a">{% for s in snaps %}<option {{ 'selected' if s.name == diff_a }}>{{ s.name }}</option>{% endfor %}</select></label>
+    <label>to <select name="b">{% for s in snaps %}<option {{ 'selected' if s.name == diff_b }}>{{ s.name }}</option>{% endfor %}</select></label>
+    <button type="submit">Compare</button></form>
+  {% if diff is defined %}{% with rows = diff, a = diff_a, b = diff_b %}{% include "_diff.html" %}{% endwith %}{% endif %}
+</div>
+</div>
+{% endif %}
+
+{# ------------------------------------------------------------------ issues #}
+{% elif tab == 'issues' %}
+<h2>Open issues <span class="muted small">(<code>## Open issues</code> in the note; surgical edits)</span></h2>
+{% include "_issues.html" %}
+
+{# ------------------------------------------------------------------ changelog #}
+{% elif tab == 'changelog' %}
+<h2>Changelog</h2>
+<form class="inline" hx-post="/drone/{{ key }}/changelog" hx-target="#changelog" method="post" action="/drone/{{ key }}/changelog">
+  <input name="text" placeholder="what changed" required style="flex:1;min-width:14rem"><button class="primary" type="submit">Add entry</button></form>
+{% include "_changelog.html" %}
+
+{# ------------------------------------------------------------------ repairs #}
+{% elif tab == 'repairs' %}
+<div class="row"><h2 class="grow">Repairs</h2><a class="btn primary small" href="/repairs/new?drone={{ key }}">New ticket</a></div>
+{% if repairs %}<div class="tbl"><table><tr><th>ID</th><th>Title</th><th>Status</th><th>Opened</th><th>Parts</th></tr>{% for r in repairs %}<tr><td><a href="/repairs/{{ r.id }}">{{ r.id }}</a></td><td>{{ r.title }}</td><td><span class="badge {{ r.status|badge }}">{{ r.status }}</span></td><td>{{ r.meta.opened }}</td><td class="small">{{ r.parts|join(', ') }}</td></tr>{% endfor %}</table></div>{% else %}<p class="muted">No repairs.</p>{% endif %}
+
+{# ------------------------------------------------------------------ parts / BOM #}
+{% elif tab == 'parts' %}
+<div class="row"><h2 class="grow">Build sheet</h2><a class="btn small" href="/parts/new?drone={{ key }}&status=in_stock">Add part</a><a class="btn small" href="/parts?drone={{ key }}">In parts table</a></div>
+{% for grp, title in [('installed','Installed'),('in_stock','Earmarked, in stock'),('damaged','Damaged'),('other','Other'),('planned','Planned (wishlist / ordered for this drone)')] %}
+{% if bom[grp] %}<h3>{{ title }}</h3><div class="tbl"><table><tr><th>Cat.</th><th>Part</th><th>Status</th><th>Settings / notes</th><th>History</th><th></th></tr>
+{% for p in bom[grp] %}<tr><td><span class="badge muted">{{ p.category }}</span></td><td><a href="/parts/{{ p.id }}">{{ p.name }}</a>{% if p.qty != 1 %} ×{{ p.qty }}{% endif %}<div class="small muted mono">{{ p.id }}</div></td><td><span class="badge {{ p.status|badge }}">{{ p.status }}</span></td>
+<td class="small">{% if p.components %}{% for k, v in p.components.items() %}<div><span class="muted">{{ k }}:</span> {{ v }}</div>{% endfor %}{% endif %}{{ p.notes or '' }}</td>
+<td class="small muted">{% for h in p.history or [] %}<div>{{ h.date }} {{ h.from }} → {{ h.to }}{% if h.note %} ({{ h.note }}){% endif %}</div>{% endfor %}</td>
+<td><details><summary class="small">move</summary><form method="post" action="/parts/{{ p.id }}/move" class="stack"><input type="hidden" name="next" value="/drone/{{ key }}?tab=parts"><select name="to"><option value="spares">→ spares</option>{% for dd in drones if dd.key != key %}<option value="{{ dd.key }}">→ {{ dd.name }}</option>{% endfor %}</select><input name="note" placeholder="why"><button class="small" type="submit">Move</button></form>
+{% if p.status != 'installed' %}<form method="post" action="/parts/{{ p.id }}/install" class="inline" style="margin-top:.3rem"><input type="hidden" name="drone" value="{{ key }}"><input type="hidden" name="next" value="/drone/{{ key }}?tab=parts"><button class="small" type="submit">Mark installed</button></form>{% endif %}</details></td></tr>{% endfor %}</table></div>{% endif %}
+{% endfor %}
+<details><summary>Assign an existing spare to this drone</summary>
+<form method="post" class="inline" id="assign" onsubmit="this.action='/parts/'+this.part.value+'/move'"><input type="hidden" name="to" value="{{ key }}"><input type="hidden" name="next" value="/drone/{{ key }}?tab=parts"><select name="part">{% for p in all_parts if p.any_drone != key %}<option value="{{ p.id }}">{{ p.name }} ({{ p.status }}{% if p.any_drone %}, {{ p.any_drone }}{% endif %})</option>{% endfor %}</select><input name="note" placeholder="note (donor from…)"><button type="submit">Move here</button></form></details>
+
+{# ------------------------------------------------------------------ batteries #}
+{% elif tab == 'batteries' %}
+<div class="row"><h2 class="grow">Compatible packs</h2><a class="btn small" href="/batteries">All batteries</a></div>
+{% if batteries %}<div class="tbl"><table><tr><th>Pack</th><th>Status</th><th class="num">Cycles</th><th>Last IR (mΩ)</th><th></th></tr>{% for b in batteries %}<tr><td><a href="/batteries/{{ b.id }}">{{ b.id }}</a> <span class="muted small">{{ b.cells }}S {{ b.capacity_mah }} mAh</span></td><td><span class="badge {{ b.status|badge }}">{{ b.status }}</span></td><td class="num">{{ b.cycles }}</td><td>{% if b.last_ir %}{% for c in b.last_ir.cells %}<span class="cell {{ 'hi' if b.ir_flags[loop.index0] }}">{{ c }}</span>{% endfor %}{% else %}—{% endif %}</td><td><a class="btn small" href="/flights/new?drone={{ key }}&battery={{ b.id }}">Log flight</a></td></tr>{% endfor %}</table></div>
+{% else %}<p class="muted">No packs list <code>{{ key }}</code> in their <code>drones:</code>. <a href="/batteries">Add one</a>.</p>{% endif %}
+
+{# ------------------------------------------------------------------ flights #}
+{% elif tab == 'flights' %}
+<div class="row"><h2 class="grow">Flights</h2><a class="btn primary small" href="/flights/new?drone={{ key }}">Log flight</a></div>
+{% include "_flights_table.html" %}
+
+{# ------------------------------------------------------------------ checklists #}
+{% elif tab == 'checklists' %}
+{% include "_checklist.html" %}
+
+{# ------------------------------------------------------------------ files #}
+{% elif tab == 'files' %}
+<h2>Files</h2>
+{% if files %}<ul>{% for f in files %}<li>{% if f.exists and not f.is_dir %}<a href="/drone/{{ key }}/files/{{ loop.index0 }}">{{ f.label }}</a>{% else %}<strong>{{ f.label }}</strong>{% endif %} <code class="small">{{ f.path }}</code>{% if not f.exists %} <span class="badge bad">missing</span>{% endif %}
+{% if f.is_dir %}<ul class="small">{% for e in f.entries %}<li><a href="/drone/{{ key }}/files/{{ loop.index0 if false else loop.parent.loop.index0 }}?name={{ e|urlq }}">{{ e }}</a></li>{% endfor %}</ul>{% endif %}</li>{% endfor %}</ul>
+{% else %}<p class="muted">No <code>files:</code> list for this drone in fleet.json (optional: <code>"files": [{"label": "wiring", "path": "~/quads/five-inch/wiring.pdf"}]</code>).</p>{% endif %}
+<h2>Photos</h2>
+<form class="stack" method="post" action="/drone/{{ key }}/photos" enctype="multipart/form-data">
+  <label>Photo <input type="file" name="photo" accept="image/*" capture="environment" required></label>
+  <label>Tie to repair <select name="repair"><option value="">—</option>{% for r in repairs %}<option value="{{ r.id }}">{{ r.id }} {{ r.title }}</option>{% endfor %}</select></label>
+  <label>Caption <input name="caption"></label>
+  <button class="primary" type="submit">Upload (commits to photos/{{ key }}/)</button></form>
+{% if photos %}<div class="qr-grid" style="margin-top:.8rem">{% for ph in photos %}<a href="/photos/{{ key }}/{{ ph|urlq }}"><img src="/photos/{{ key }}/{{ ph|urlq }}" alt="{{ ph }}" style="width:100%;border-radius:8px"><div class="small muted">{{ ph }}</div></a>{% endfor %}</div>{% endif %}
+{% endif %}
+{% endblock %}

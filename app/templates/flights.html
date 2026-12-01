@@ -1,0 +1,7 @@
+{% extends "base.html" %}
+{% block title %}Flights{% endblock %}
+{% block content %}
+<div class="row"><h1 class="grow">Flights</h1><a class="btn primary" href="/flights/new{% if drone %}?drone={{ drone }}{% endif %}">Log flight</a></div>
+<form class="inline" method="get" action="/flights"><label>Drone <select name="drone" onchange="this.form.submit()"><option value="">all</option>{% for d in drones %}<option value="{{ d.key }}" {{ 'selected' if d.key == drone }}>{{ d.name }}</option>{% endfor %}</select></label></form>
+{% include "_flights_table.html" %}
+{% endblock %}

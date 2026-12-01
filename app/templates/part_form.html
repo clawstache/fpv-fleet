@@ -1,0 +1,23 @@
+{% extends "base.html" %}
+{% block title %}{{ 'Edit' if p else 'Add' }} part{% endblock %}
+{% block content %}
+<h1>{{ 'Edit ' + p.id if p else 'Add part' }}</h1>
+<form class="stack" method="post" action="{{ '/parts/' + p.id if p else '/parts' }}">
+  {% if not p %}<label>ID (slug; blank = from name) <input name="id" placeholder="spare-fc-f722"></label>{% endif %}
+  <label>Name <input name="name" value="{{ p.name if p else '' }}" required></label>
+  <label>Category <select name="category">{% for c in categories %}<option value="{{ c }}" {{ 'selected' if p and p.category == c }}>{{ c }}</option>{% endfor %}</select></label>
+  <label>Status <select name="status">{% for s in statuses %}<option value="{{ s }}" {{ 'selected' if (p and p.status == s) or (not p and s == status) }}>{{ s }}</option>{% endfor %}</select></label>
+  <label>Qty <input name="qty" type="number" min="1" value="{{ p.qty if p else 1 }}"></label>
+  <label>Installed / earmarked on drone <select name="drone"><option value="">—</option>{% for d in drones %}<option value="{{ d.key }}" {{ 'selected' if (p and p.drone == d.key) or (not p and drone == d.key and status != 'wishlist') }}>{{ d.name }}</option>{% endfor %}</select></label>
+  <label>Wanted for drone (wishlist/ordered) <select name="for_drone"><option value="">—</option>{% for d in drones %}<option value="{{ d.key }}" {{ 'selected' if (p and p.for_drone == d.key) or (not p and drone == d.key and status == 'wishlist') }}>{{ d.name }}</option>{% endfor %}</select></label>
+  <label>Repair <select name="repair"><option value="">—</option>{% for r in repairs %}<option value="{{ r.id }}" {{ 'selected' if (p and p.repair == r.id) or (not p and repair == r.id) }}>{{ r.id }} {{ r.title }}</option>{% endfor %}</select></label>
+  <label>Vendor <input name="vendor" value="{{ p.vendor if p and p.vendor else '' }}"></label>
+  <label>URL <input name="url" type="url" value="{{ p.url if p and p.url else '' }}"></label>
+  <label>Price (each) <input name="price" inputmode="decimal" value="{{ p.price if p and p.price is not none else '' }}"></label>
+  <label>Ordered <input name="ordered" type="date" value="{{ p.ordered if p and p.ordered else '' }}"></label>
+  <label>ETA <input name="eta" type="date" value="{{ p.eta if p and p.eta else '' }}"></label>
+  <label>Tracking # <input name="tracking" value="{{ p.tracking if p and p.tracking else '' }}"></label>
+  <label>Notes <textarea name="notes">{{ p.notes if p and p.notes else '' }}</textarea></label>
+  <button class="primary" type="submit">Save (commits parts.yaml)</button>
+</form>
+{% endblock %}

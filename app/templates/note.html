@@ -1,0 +1,6 @@
+{% extends "base.html" %}
+{% block title %}{{ title }}{% endblock %}
+{% block content %}
+<p class="small muted"><code>{{ rel }}</code> (read-only)</p>
+<div class="note">{{ text|md }}</div>
+{% endblock %}

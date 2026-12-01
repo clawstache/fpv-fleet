@@ -1,0 +1,19 @@
+{% extends "base.html" %}
+{% block title %}Log flight{% endblock %}
+{% block content %}
+<h1>Log flight</h1>
+<form class="stack" method="post" action="/flights" enctype="multipart/form-data">
+  <label>Drone <select name="drone" required>{% for d in drones %}<option value="{{ d.key }}" {{ 'selected' if d.key == drone }}>{{ d.name }}</option>{% endfor %}</select></label>
+  <label>Pack <select name="battery"><option value="">— none / unknown —</option>{% for b in batteries %}<option value="{{ b.id }}" {{ 'selected' if b.id == battery }}>{{ b.id }} ({{ b.cells }}S {{ b.capacity_mah }}, {{ b.cycles }} cycles)</option>{% endfor %}</select></label>
+  <label>Site <input name="site" list="sites" placeholder="site id or name"><datalist id="sites">{% for s in sites %}<option value="{{ s.id }}">{{ s.name }}</option>{% endfor %}</datalist></label>
+  <label>Minutes <input name="minutes" type="number" step="0.5" min="0" value="4" inputmode="decimal"></label>
+  <label>Outcome <select name="outcome">{% for o in outcomes %}<option value="{{ o }}">{{ o }}</option>{% endfor %}</select></label>
+  <label>Note <textarea name="notes" placeholder="how it flew, what to check"></textarea></label>
+  <details><summary>Attach blackbox / EdgeTX log / DVR link</summary>
+    <label>Blackbox (.bbl/.bfl/.txt) <input type="file" name="blackbox" accept=".bbl,.bfl,.txt,.BBL,.BFL"></label>
+    <label>EdgeTX log CSV <input type="file" name="edgetx_log" accept=".csv"></label>
+    <label>DVR clip link/path <input name="dvr"></label>
+  </details>
+  <button class="primary" type="submit">Save flight (bumps pack cycles)</button>
+</form>
+{% endblock %}

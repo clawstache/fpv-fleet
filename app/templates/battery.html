@@ -1,0 +1,34 @@
+{% extends "base.html" %}
+{% block title %}{{ b.id }}{% endblock %}
+{% block content %}
+<div class="row"><h1 class="grow">{{ b.id }}</h1><span class="badge {{ b.status|badge }}">{{ b.status }}</span><a class="btn small" href="/batteries/{{ b.id }}?edit=1">Edit</a></div>
+<div class="sub">{{ b.cells }}S {{ b.capacity_mah }} mAh {{ b.chemistry }} {{ b.brand or '' }} · {{ b.cycles }} cycles{% if b.bought %} · bought {{ b.bought }}{% endif %} · drones: {% for d in b.drones %}<a href="/drone/{{ d }}">{{ d }}</a>{{ ', ' if not loop.last }}{% endfor %}</div>
+{% for f in b.care %}<div class="{{ 'err' if f.level == 'red' else 'warnbox' }}">{{ f.text }}</div>{% endfor %}
+{% if b.notes %}<p>{{ b.notes }}</p>{% endif %}
+
+<div class="row" style="margin:.6rem 0">
+  <a class="btn primary" href="/flights/new?battery={{ b.id }}{% if b.drones %}&drone={{ b.drones[0] }}{% endif %}">Log flight</a>
+  <form method="post" action="/batteries/{{ b.id }}/event"><input type="hidden" name="event" value="charged"><button type="submit">Mark charged</button></form>
+  <form method="post" action="/batteries/{{ b.id }}/event"><input type="hidden" name="event" value="storage"><button type="submit">Mark storage-charged</button></form>
+  {% if b.status != 'retired' %}<form method="post" action="/batteries/{{ b.id }}/status"><input type="hidden" name="status" value="retired"><button class="danger" type="submit">Retire</button></form>{% endif %}
+  {% if b.status != 'active' %}<form method="post" action="/batteries/{{ b.id }}/status"><input type="hidden" name="status" value="active"><button type="submit">Set active</button></form>{% endif %}
+</div>
+
+{% if edit %}<h2>Edit</h2><form class="stack" method="post" action="/batteries/{{ b.id }}/edit">
+  <div class="row"><label>Cells <input name="cells" type="number" value="{{ b.cells }}" style="width:5rem"></label><label>mAh <input name="capacity_mah" type="number" value="{{ b.capacity_mah }}" style="width:7rem"></label><label>Chem <select name="chemistry">{% for c in chemistries %}<option {{ 'selected' if c == b.chemistry }}>{{ c }}</option>{% endfor %}</select></label></div>
+  <label>Brand <input name="brand" value="{{ b.brand or '' }}"></label><label>Bought <input name="bought" type="date" value="{{ b.bought or '' }}"></label>
+  <label>Drones <input name="drones" value="{{ b.drones|join(', ') }}"></label><label>Cycles <input name="cycles" type="number" value="{{ b.cycles }}"></label><label>Notes <input name="notes" value="{{ b.notes or '' }}"></label>
+  <button class="primary" type="submit">Save</button></form>{% endif %}
+
+<h2>Add IR reading</h2>
+<form class="inline" method="post" action="/batteries/{{ b.id }}/ir"><input name="cells" placeholder="{{ b.cells }} values, mΩ: 3.1 3.0 3.2 …" required style="flex:1;min-width:14rem" inputmode="decimal"><button class="primary" type="submit">Save</button></form>
+
+<h2>IR trend per cell (mΩ)</h2>
+{% if b.ir_mohm %}<div class="tbl"><table><tr><th>Date</th>{% for i in range(b.cells) %}<th>C{{ i + 1 }}</th>{% endfor %}<th>avg</th></tr>
+{% for r in b.ir_mohm %}{% set fl = r.cells|list %}<tr><td>{{ r.date }}</td>{% for c in fl %}<td class="num">{{ c }}</td>{% endfor %}<td class="num">{{ '%.1f'|format(fl|sum / fl|length) if fl else '' }}</td></tr>{% endfor %}</table></div>
+<p class="small">Latest: {% for c in b.last_ir.cells %}<span class="cell {{ 'hi' if b.ir_flags[loop.index0] }}">{{ c }}</span>{% endfor %} — highlighted = &gt;1.5× median or &gt;25 mΩ (LiPo).</p>
+{% else %}<p class="muted">No readings yet.</p>{% endif %}
+
+<h2>Events</h2>
+{% if b.events %}<ul class="changelog">{% for e in b.events|reverse %}<li><span class="d">{{ e.date }}</span>{{ e.event }}</li>{% endfor %}</ul>{% else %}<p class="muted">No charge/storage events logged. "Mark charged" starts the &gt;3-day full-charge warning.</p>{% endif %}
+{% endblock %}

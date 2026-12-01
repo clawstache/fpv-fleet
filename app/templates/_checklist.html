@@ -1,0 +1,11 @@
+<div id="checklist">
+<div class="row"><h2 class="grow">Commissioning <span class="badge {{ 'ok' if checklist.commissioning_done else 'bad' }}">{{ checklist.commissioning_count }}/{{ checklist.commissioning|length }}</span></h2>{% if not checklist._exists %}<span class="badge warn">not saved yet — tick an item to start</span>{% endif %}</div>
+{% for it in checklist.commissioning %}<label class="check {{ 'done' if it.done }}"><input type="checkbox" {{ 'checked' if it.done }} hx-post="/drone/{{ key }}/checklist/toggle" hx-vals='{"which":"commissioning","index": {{ loop.index0 }}}' hx-target="#checklist"><span>{{ it.item }}{% if it.date %} <span class="muted small">{{ it.date }}</span>{% endif %}</span></label>{% endfor %}
+<form class="inline" hx-post="/drone/{{ key }}/checklist/add" hx-target="#checklist" method="post" action="/drone/{{ key }}/checklist/add"><input type="hidden" name="which" value="commissioning"><input name="text" placeholder="add commissioning step" style="flex:1"><button class="small" type="submit">Add</button></form>
+
+<div class="row" style="margin-top:1rem"><h2 class="grow">Pre-flight</h2><form hx-post="/drone/{{ key }}/checklist/reset" hx-target="#checklist" method="post" action="/drone/{{ key }}/checklist/reset"><button class="small" type="submit">Reset for next flight</button></form></div>
+{% if checklist.preflight_reset %}<p class="small muted">last reset {{ checklist.preflight_reset }}</p>{% endif %}
+{% for it in checklist.preflight %}<label class="check {{ 'done' if it.done }}"><input type="checkbox" {{ 'checked' if it.done }} hx-post="/drone/{{ key }}/checklist/toggle" hx-vals='{"which":"preflight","index": {{ loop.index0 }}}' hx-target="#checklist"><span>{{ it.item }}</span></label>{% endfor %}
+<form class="inline" hx-post="/drone/{{ key }}/checklist/add" hx-target="#checklist" method="post" action="/drone/{{ key }}/checklist/add"><input type="hidden" name="which" value="preflight"><input name="text" placeholder="add pre-flight item" style="flex:1"><button class="small" type="submit">Add</button></form>
+<p class="small muted">Stored in <code>checklists/{{ key }}.yaml</code>. Incomplete commissioning ⇒ "not flight-ready" on the dashboard.</p>
+</div>

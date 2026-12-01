@@ -1,0 +1,4 @@
+<ul class="changelog" id="changelog">
+{% for e in changelog %}<li><span class="d">{{ e.date }}</span>{{ e.text|mdi }}{% if e.sub %}<details><summary class="small">{{ e.sub|length }} lines</summary><ul>{% for s in e.sub %}<li>{{ s|mdi }}</li>{% endfor %}</ul></details>{% endif %}</li>
+{% else %}<li class="muted">Empty changelog.</li>{% endfor %}
+</ul>

@@ -1,0 +1,10 @@
+{% if res.skipped %}
+<div class="card"><b>{{ res.key }}</b> — {{ res.summary }}. Nothing saved.</div>
+{% else %}
+<div class="card">
+  <b>Saved</b> <a href="/drone/{{ res.key }}/config/{{ res.file }}">{{ res.file }}</a> for
+  <a href="/drone/{{ res.key }}?tab=config">{{ res.key }}</a>{% if res.craft %} ({{ res.craft }}){% endif %} — {{ res.summary }}.
+  {% if res.changes %}<pre class="small">{% for l in res.changes[:60] %}{{ l }}
+{% endfor %}{% if res.changes|length > 60 %}… {{ res.changes|length - 60 }} more{% endif %}</pre>{% endif %}
+</div>
+{% endif %}

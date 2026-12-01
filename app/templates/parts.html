@@ -1,0 +1,23 @@
+{% extends "base.html" %}
+{% block title %}Parts{% endblock %}
+{% block content %}
+<div class="row"><h1 class="grow">Parts</h1><a class="btn primary" href="/parts/new">Add part</a><a class="btn" href="/shopping">Orders</a></div>
+{% if errors %}<div class="err small">parts.yaml validation: {% for e in errors %}{{ e }}{{ '; ' if not loop.last }}{% endfor %}</div>{% endif %}
+<form class="inline" method="get" action="/parts">
+  <label>Status <select name="status" onchange="this.form.submit()"><option value="">all</option>{% for s in statuses %}<option value="{{ s }}" {{ 'selected' if s == status }}>{{ s }}</option>{% endfor %}</select></label>
+  <label>Category <select name="category" onchange="this.form.submit()"><option value="">all</option>{% for s in categories %}<option value="{{ s }}" {{ 'selected' if s == category }}>{{ s }}</option>{% endfor %}</select></label>
+  <label>Drone <select name="drone" onchange="this.form.submit()"><option value="">all</option>{% for d in drones %}<option value="{{ d.key }}" {{ 'selected' if d.key == drone }}>{{ d.name }}</option>{% endfor %}<option value="spares" {{ 'selected' if drone == 'spares' }}>unassigned / spares</option></select></label>
+  <label>Text <input name="q" value="{{ q }}" style="width:9rem"></label><button type="submit">Filter</button>
+</form>
+<p class="small muted">{{ parts|length }} parts</p>
+<div class="tbl"><table><tr><th>Part</th><th>Cat.</th><th>Drone</th><th>Status</th><th class="num">Qty</th><th class="num">Price</th><th>Links</th><th></th></tr>
+{% for p in parts %}<tr>
+  <td><a href="/parts/{{ p.id }}">{{ p.name }}</a>{% if p.notes %}<div class="small muted">{{ p.notes }}</div>{% endif %}</td>
+  <td><span class="badge muted">{{ p.category }}</span></td>
+  <td>{% if p.drone %}<a href="/drone/{{ p.drone }}?tab=parts">{{ p.drone }}</a>{% elif p.for_drone %}<span class="muted">for</span> <a href="/drone/{{ p.for_drone }}">{{ p.for_drone }}</a>{% endif %}</td>
+  <td><span class="badge {{ p.status|badge }}">{{ p.status }}</span>{% if p.repair %} <a class="badge muted" href="/repairs/{{ p.repair }}">{{ p.repair }}</a>{% endif %}</td>
+  <td class="num">{{ p.qty }}</td><td class="num">{{ p.price|money if p.price is not none else '' }}</td>
+  <td class="small">{% if p.url|http_url %}<a href="{{ p.url|http_url }}" rel="noopener noreferrer">{{ p.vendor or 'link' }}</a>{% elif p.vendor %}{{ p.vendor }}{% endif %}{% if p.tracking_url %} · <a href="{{ p.tracking_url }}" rel="noopener">track</a>{% endif %}</td>
+  <td>{% if p.status == 'ordered' %}<form method="post" action="/parts/{{ p.id }}/receive"><input type="hidden" name="next" value="/parts"><button class="small" type="submit">received</button></form>{% endif %}</td>
+</tr>{% endfor %}</table></div>
+{% endblock %}

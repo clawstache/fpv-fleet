@@ -1,0 +1,19 @@
+{% extends "base.html" %}
+{% block title %}Orders & wishlist{% endblock %}
+{% block content %}
+<div class="row"><h1 class="grow">Orders & wishlist</h1><a class="btn primary" href="/parts/new">Add part</a>
+{% if stock_script %}<form method="post" action="/shopping/recheck" hx-post="/shopping/recheck" hx-target="#recheck" hx-swap="innerHTML"><button type="submit">Re-check stock</button></form>{% else %}<span class="badge muted" title="set FLEET_STOCK_SCRIPT to enable">stock re-check off</span>{% endif %}</div>
+<pre id="recheck" class="small" style="display:{{ 'block' if stock_script else 'none' }}"></pre>
+<p class="small muted">Total planned: <strong>{{ grand|money }}</strong>. Wishlist = researched, not bought.</p>
+{% for key, items in groups.items() %}
+<h2>{{ key }} <span class="muted small">{{ totals[key]|money }}</span></h2>
+<div class="tbl"><table><tr><th>Part</th><th>Status</th><th>Vendor</th><th class="num">Qty</th><th class="num">Price</th><th>Ordered / ETA</th><th>Repair</th><th></th></tr>
+{% for p in items %}<tr>
+  <td><a href="/parts/{{ p.id }}">{{ p.name }}</a>{% if p.url|http_url %} · <a href="{{ p.url|http_url }}" rel="noopener noreferrer">link</a>{% endif %}{% if p.tracking_url %} · <a href="{{ p.tracking_url }}" rel="noopener">track {{ p.tracking }}</a>{% endif %}{% if p.notes %}<div class="small muted">{{ p.notes }}</div>{% endif %}</td>
+  <td><span class="badge {{ p.status|badge }}">{{ p.status }}</span></td><td>{{ p.vendor or '' }}</td><td class="num">{{ p.qty }}</td><td class="num">{{ p.total|money }}</td>
+  <td class="small">{{ p.ordered or '' }}{% if p.eta %} → {{ p.eta }}{% endif %}</td><td>{% if p.repair %}<a href="/repairs/{{ p.repair }}">{{ p.repair }}</a>{% endif %}</td>
+  <td>{% if p.status == 'ordered' %}<form method="post" action="/parts/{{ p.id }}/receive"><input type="hidden" name="next" value="/shopping"><button class="small" type="submit">received</button></form>{% else %}<form method="post" action="/parts/{{ p.id }}"><input type="hidden" name="status" value="ordered"><button class="small" type="submit" title="mark as ordered (only when you actually bought it)">ordered</button></form>{% endif %}</td>
+</tr>{% endfor %}</table></div>
+{% endfor %}
+{% if by_repair %}<h2>By repair ticket</h2><ul>{% for rid, ps in by_repair.items() %}<li><a href="/repairs/{{ rid }}">{{ rid }}</a>: {% for p in ps %}<a href="/parts/{{ p.id }}">{{ p.name }}</a> ({{ p.status }}){{ ', ' if not loop.last }}{% endfor %}</li>{% endfor %}</ul>{% endif %}
+{% endblock %}

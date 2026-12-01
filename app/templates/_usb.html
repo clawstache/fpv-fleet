@@ -1,0 +1,1 @@
+<span id="usb" hx-get="/snapshot/usb" hx-trigger="every 5s" hx-swap="outerHTML">{% if usb %}<span class="badge ok">FC on USB: {{ usb|join(', ') }}</span>{% else %}<span class="badge muted">no FC on USB</span>{% endif %}</span>

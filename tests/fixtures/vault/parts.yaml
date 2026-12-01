@@ -1,0 +1,219 @@
+# FPV parts: what's installed on each drone, spares, orders and wishlist.
+# status: installed | in_stock | ordered | wishlist | damaged | returned | used
+# "wishlist" = researched, not bought.
+
+# ── Demo 5" "Kestrel" (demo-5in) ─────────────────────────────
+- id: d5-frame
+  name: 5" freestyle frame, 225 mm
+  category: frame
+  drone: demo-5in
+  status: installed
+  url: https://shop.example/frames/five-inch   # example listing, not a real shop
+- id: d5-fc-f722
+  name: F722 stack flight controller
+  category: fc
+  drone: demo-5in
+  status: damaged
+  repair: R-0001
+  notes: Resets under load. Regulator suspected.
+- id: d5-esc-4in1
+  name: 50 A 4-in-1 ESC
+  category: esc
+  drone: demo-5in
+  status: installed
+  notes: AM32 2.18
+- id: d5-motors
+  name: 2306 1900KV motor
+  category: motor
+  qty: 4
+  drone: demo-5in
+  status: installed
+- id: d5-props
+  name: 5.1" tri-blade props
+  category: prop
+  drone: demo-5in
+  status: installed
+- id: d5-vtx
+  name: Digital HD VTX
+  category: vtx
+  drone: demo-5in
+  status: installed
+- id: d5-camera
+  name: Digital HD camera
+  category: camera
+  drone: demo-5in
+  status: installed
+- id: d5-antenna
+  name: 5.8 GHz LHCP antenna (U.FL)
+  category: antenna
+  qty: 2
+  drone: demo-5in
+  status: installed
+- id: d5-rx
+  name: ELRS 2.4 GHz diversity receiver
+  category: rx
+  drone: demo-5in
+  status: installed
+- id: d5-gps
+  name: M10 GPS module (no compass)
+  category: gps
+  drone: demo-5in
+  status: installed
+- id: d5-cap
+  name: 470 µF 35 V bulk capacitor
+  category: cap
+  drone: demo-5in
+  status: installed
+
+# ── Demo 3.5" "Sparrow" (demo-3in) ───────────────────────────
+- id: d3-frame
+  name: 3.5" ducted frame
+  category: frame
+  drone: demo-3in
+  status: installed
+- id: d3-fc-f405
+  name: F405 all-in-one board (35 A ESC)
+  category: fc
+  drone: demo-3in
+  status: installed
+- id: d3-motors
+  name: 2004 1700KV motor
+  category: motor
+  qty: 4
+  drone: demo-3in
+  status: installed
+- id: d3-props
+  name: 3.5" five-blade props
+  category: prop
+  drone: demo-3in
+  status: installed
+- id: d3-vtx
+  name: Digital HD VTX (lite)
+  category: vtx
+  drone: demo-3in
+  status: installed
+- id: d3-rx
+  name: ELRS 2.4 GHz receiver
+  category: rx
+  drone: demo-3in
+  status: installed
+- id: d3-gps
+  name: M10 GPS module
+  category: gps
+  drone: demo-3in
+  status: installed
+- id: d3-spare-frame
+  name: Spare 3.5" ducted frame
+  category: frame
+  drone: demo-3in
+  status: in_stock
+
+# ── Demo 10" long range (demo-10in), build in progress ───────
+- id: d10-frame
+  name: 10" long-range frame
+  category: frame
+  drone: demo-10in
+  status: in_stock
+  vendor: Example Hobby
+  price: 89.00
+- id: d10-fc-h7
+  name: H7 flight controller
+  category: fc
+  drone: demo-10in
+  status: in_stock
+  price: 74.50
+- id: d10-motors
+  name: 3115 900KV motor
+  category: motor
+  qty: 4
+  drone: demo-10in
+  status: in_stock
+  price: 31.25
+- id: d10-esc-4in1
+  name: 65 A 4-in-1 ESC
+  category: esc
+  for_drone: demo-10in
+  status: wishlist
+  vendor: Example Hobby
+  url: https://shop.example/esc/65a
+  price: 82.00
+- id: d10-gps-m10
+  name: M10 GPS with compass
+  category: gps
+  for_drone: demo-10in
+  status: ordered
+  vendor: Example Hobby
+  price: 24.00
+  ordered: 2026-01-11
+  eta: 2026-01-20
+
+# ── Demo whoop (demo-whoop) ──────────────────────────────────
+- id: dw-frame
+  name: 75 mm whoop frame
+  category: frame
+  drone: demo-whoop
+  status: installed
+- id: dw-fc-aio
+  name: F4 all-in-one board with onboard ELRS
+  category: fc
+  drone: demo-whoop
+  status: installed
+- id: dw-motors
+  name: 1102 13500KV motor
+  category: motor
+  qty: 4
+  drone: demo-whoop
+  status: installed
+
+# ── Spares, tools and wishlist ───────────────────────────────
+- id: spare-esc-singles
+  name: 35 A single ESC
+  category: esc
+  qty: 2
+  status: in_stock
+- id: spare-props-5in
+  name: 5.1" tri-blade props (bag)
+  category: prop
+  qty: 8
+  status: in_stock
+- id: spare-xt60
+  name: XT60 pigtail
+  category: wire
+  qty: 3
+  status: in_stock
+- id: tool-smoke-stopper
+  name: Smoke stopper
+  category: tool
+  status: in_stock
+- id: returned-antenna
+  name: 5.8 GHz antenna (wrong connector)
+  category: antenna
+  status: returned
+- id: spare-fc-f722
+  name: Replacement F722 flight controller
+  category: fc
+  for_drone: demo-5in
+  repair: R-0001
+  status: wishlist
+  vendor: Example Hobby
+  url: https://shop.example/fc/f722
+  price: 64.99
+- id: mcu-stm32f722
+  name: STM32F722RET6 microcontroller
+  category: chip
+  repair: R-0001
+  status: wishlist
+  vendor: Example Parts
+  price: 9.80
+- id: cap-low-esr-50v
+  name: 470 µF 50 V low-ESR capacitor
+  category: cap
+  qty: 2
+  for_drone: demo-5in
+  status: wishlist
+  price: 1.20
+- id: silicone-wire-12awg
+  name: 12 AWG silicone wire, 1 m
+  category: wire
+  status: wishlist
+  price: 3.40

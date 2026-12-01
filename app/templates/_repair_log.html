@@ -1,0 +1,1 @@
+<ul class="changelog" id="rlog">{% for e in r.log_entries() %}<li><span class="d">{{ e.date }}</span>{{ e.text|mdi }}</li>{% else %}<li class="muted">Empty log.</li>{% endfor %}</ul>

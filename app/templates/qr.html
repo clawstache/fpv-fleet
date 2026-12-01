@@ -1,0 +1,12 @@
+{% extends "base.html" %}
+{% block title %}QR labels{% endblock %}
+{% block content %}
+<div class="row no-print"><h1 class="grow">QR labels</h1>
+  <a class="btn small {{ 'primary' if not kind }}" href="/qr">all</a><a class="btn small {{ 'primary' if kind=='drone' }}" href="/qr?kind=drone">drones</a><a class="btn small {{ 'primary' if kind=='battery' }}" href="/qr?kind=battery">packs</a><a class="btn small {{ 'primary' if kind=='part' }}" href="/qr?kind=part">spare bins</a>
+  <button class="small" onclick="window.print()">Print</button></div>
+<p class="small muted no-print">Codes point at <code>{{ base }}</code> (set <code>FLEET_BASE_URL</code> to pin the LAN address). Scanning opens the item's page with Log flight / Add IR buttons.</p>
+<div class="qr-grid">
+{% for i in items %}<div class="qr"><img src="/qr/{{ i.kind }}/{{ i.id|urlq }}.svg" alt="QR {{ i.id }}"><div class="l">{{ i.label }}</div><div class="s">{{ i.kind }} · {{ i.sub }}</div></div>{% endfor %}
+</div>
+{% if not items %}<p class="muted">Nothing to label yet.</p>{% endif %}
+{% endblock %}

@@ -1,0 +1,3 @@
+- **2026-01-12** snapshot `2026-01-12_090000.txt` (BF 2025.12.1): 2 line(s) changed — same note
+    - `- set crashflip_rate = 12`
+    - `+ set crashflip_rate = 30`

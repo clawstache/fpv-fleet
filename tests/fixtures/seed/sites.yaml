@@ -1,0 +1,7 @@
+# Flying sites: name, coords, rules/permits, last flown.
+- id: home-field
+  name: Home field
+  lat: 0.0
+  lon: 0.0
+  rules: example only
+  last_flown: null

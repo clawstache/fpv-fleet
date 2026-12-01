@@ -1,0 +1,18 @@
+.venv/
+__pycache__/
+*.pyc
+.pytest_cache/
+.coverage
+htmlcov/
+*.sqlite
+*.sqlite-journal
+.pytest-index.sqlite
+*.egg-info/
+/build/
+/dist/
+.env
+
+# Local-only directories: scratch space, private data and deployed UI builds never belong in the repository.
+/tmp/
+/fixture/
+/releases/

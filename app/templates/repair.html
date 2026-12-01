@@ -1,0 +1,30 @@
+{% extends "base.html" %}
+{% block title %}{{ r.id }}{% endblock %}
+{% block content %}
+<div class="row"><h1 class="grow">{{ r.id }} · {{ r.title }}</h1><span class="badge {{ r.status|badge }}">{{ r.status }}</span></div>
+<div class="sub small"><a href="/drone/{{ r.drone }}">{{ r.drone }}</a> · opened {{ r.meta.opened }}{% if r.meta.closed %} · closed {{ r.meta.closed }}{% endif %} · <code>repairs/{{ r.id }}.md</code>{% if total %} · parts {{ total|money }}{% endif %}</div>
+
+<div class="split" style="margin-top:.8rem">
+<div>
+  <form class="inline" method="post" action="/repairs/{{ r.id }}/status"><label>Status <select name="status">{% for s in statuses %}<option value="{{ s }}" {{ 'selected' if s == r.status }}>{{ s }}</option>{% endfor %}</select></label><button type="submit">Change</button></form>
+  <h2>Log</h2>
+  <form class="inline" hx-post="/repairs/{{ r.id }}/log" hx-target="#rlog" method="post" action="/repairs/{{ r.id }}/log"><input name="text" placeholder="what you did / found (auto-dated)" required style="flex:1;min-width:14rem"><button class="primary" type="submit">Append</button></form>
+  <form class="inline" hx-post="/repairs/{{ r.id }}/measure" hx-target="#rlog" method="post" action="/repairs/{{ r.id }}/measure" style="margin-top:.4rem">
+    <input name="label" placeholder="measurement (3.3 V rail)" required style="min-width:9rem"><input name="value" placeholder="value" required style="width:6rem" inputmode="decimal"><input name="unit" placeholder="Ω" style="width:4rem"><button type="submit">Add</button></form>
+  {% include "_repair_log.html" %}
+  <h2>Note</h2>
+  <div class="note">{{ r.body|md }}</div>
+</div>
+<div>
+  <h2>Parts</h2>
+  {% if linked or related %}<div class="tbl"><table>{% for p in linked %}<tr><td><a href="/parts/{{ p.id }}">{{ p.name }}</a></td><td><span class="badge {{ p.status|badge }}">{{ p.status }}</span></td><td class="num">{{ p.total|money if p.total is defined else '' }}</td><td><form method="post" action="/repairs/{{ r.id }}/parts"><input type="hidden" name="part" value="{{ p.id }}"><input type="hidden" name="unlink" value="1"><button class="small" type="submit">unlink</button></form></td></tr>{% endfor %}
+  {% for p in related %}<tr><td><a href="/parts/{{ p.id }}">{{ p.name }}</a> <span class="muted small">(repair: {{ r.id }})</span></td><td><span class="badge {{ p.status|badge }}">{{ p.status }}</span></td><td class="num">{{ p.total|money }}</td><td></td></tr>{% endfor %}</table></div>{% else %}<p class="muted">No parts linked.</p>{% endif %}
+  <form class="inline" method="post" action="/repairs/{{ r.id }}/parts"><select name="part" style="max-width:18rem">{% for p in all_parts %}<option value="{{ p.id }}">{{ p.name }} ({{ p.status }})</option>{% endfor %}</select><button class="small" type="submit">Link</button> <a class="btn small" href="/parts/new?drone={{ r.drone }}&repair={{ r.id }}">New part for this repair</a></form>
+  <h2>Photos</h2>
+  <p class="small"><a class="btn small" href="/drone/{{ r.drone }}?tab=files">Upload bench photo (ties to this ticket)</a></p>
+  {% if photos %}<ul class="small">{% for l in photos %}<li>{{ l[2:]|mdi }}</li>{% endfor %}</ul>{% endif %}
+  <h2>Rename</h2>
+  <form class="inline" method="post" action="/repairs/{{ r.id }}/title"><input name="title" value="{{ r.title }}" style="flex:1"><button class="small" type="submit">Save</button></form>
+</div>
+</div>
+{% endblock %}

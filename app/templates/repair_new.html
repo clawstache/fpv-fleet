@@ -1,0 +1,15 @@
+{% extends "base.html" %}
+{% block title %}New repair{% endblock %}
+{% block content %}
+<h1>New repair ticket</h1>
+<form class="stack" method="post" action="/repairs">
+  {% if flight %}<input type="hidden" name="flight" value="{{ flight }}"><p class="small muted">From flight <code>{{ flight }}</code></p>{% endif %}
+  <label>Drone <select name="drone" required>{% for d in drones %}<option value="{{ d.key }}" {{ 'selected' if d.key == drone }}>{{ d.name }}</option>{% endfor %}</select></label>
+  <label>Title <input name="title" value="{{ title }}" required placeholder="what's wrong"></label>
+  <label>Status <select name="status">{% for s in statuses %}<option value="{{ s }}">{{ s }}</option>{% endfor %}</select></label>
+  <label>Symptoms <textarea name="symptoms" placeholder="what happened, what you see">{{ symptoms }}</textarea></label>
+  <label>First log line <input name="log" placeholder="optional"></label>
+  <label>Parts (optional) <select name="parts" multiple size="5">{% for p in parts %}<option value="{{ p.id }}">{{ p.name }} ({{ p.status }})</option>{% endfor %}</select></label>
+  <button class="primary" type="submit">Open ticket (grounds the drone)</button>
+</form>
+{% endblock %}

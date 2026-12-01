@@ -1,0 +1,7 @@
+{% extends "base.html" %}
+{% block title %}{{ title }}{% endblock %}
+{% block content %}
+<h1>{{ title }} <span class="badge muted">roadmap</span></h1>
+<p>{{ desc }}</p>
+<p class="small muted">This is an idea on the roadmap, not a feature of this version. Also on the roadmap: {% for k, v in items.items() %}<a href="/phase2/{{ k }}">{{ v[0] }}</a>{{ ' · ' if not loop.last }}{% endfor %}</p>
+{% endblock %}

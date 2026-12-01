@@ -1,0 +1,13 @@
+semver: 2.11.0
+header:
+  name: "DEMO"
+  bitmap: ""
+timers:
+  0:
+    start: 180
+    name: "FLT"
+moduleData:
+  0:
+    type: TYPE_CROSSFIRE
+    channelsStart: 0
+    channelsCount: 16

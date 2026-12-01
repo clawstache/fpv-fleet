@@ -1,0 +1,29 @@
+# Only pyproject.toml, README.md, LICENSE and app/ are needed to build the image.
+# (uv.lock is not excluded: the Dockerfile does not use it today, and must be able to if it ever does.)
+.git
+.gitignore
+.gitattributes
+.venv
+**/__pycache__
+**/*.pyc
+.pytest_cache
+.coverage
+htmlcov
+*.sqlite
+*.sqlite-journal
+*.egg-info
+build
+dist
+tmp
+tests
+examples
+scripts
+deploy
+fixture
+releases
+.env
+*.pem
+*.key
+*.crt
+compose.yaml
+Dockerfile

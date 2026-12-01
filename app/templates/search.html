@@ -1,0 +1,12 @@
+{% extends "base.html" %}
+{% block title %}Search{% endblock %}
+{% block content %}
+<h1>Search</h1>
+<form class="inline" action="/search" method="get"><input type="search" name="q" value="{{ q }}" autofocus style="flex:1;min-width:12rem" placeholder="notes, repairs, parts, changelogs…"><button class="primary" type="submit">Search</button></form>
+{% if q %}
+<p class="muted small">{{ results|length }} hit{{ 's' if results|length != 1 }} ({{ count }} documents indexed)</p>
+<ul class="changelog">
+{% for r in results %}<li><span class="badge muted">{{ r.kind }}</span> <a href="{{ r.url }}">{{ r.title }}</a><div class="small muted">{{ r.snip }}</div></li>{% endfor %}
+</ul>
+{% endif %}
+{% endblock %}

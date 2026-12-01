@@ -1,0 +1,40 @@
+# systemd --user unit TEMPLATE for the FPV Fleet Manager. Edit the paths, then:
+#   mkdir -p ~/.config/systemd/user && cp deploy/fleet-app.service ~/.config/systemd/user/
+#   systemctl --user daemon-reload && systemctl --user enable --now fleet-app
+#   loginctl enable-linger $USER     # keep it running without an open session
+[Unit]
+Description=FPV Fleet Manager (web app over a git-backed vault of notes)
+After=network-online.target
+Wants=network-online.target
+
+[Service]
+Type=simple
+# Where this repository is checked out (with its .venv) and where your vault lives.
+WorkingDirectory=%h/fleet-app
+Environment="FLEET_VAULT=%h/fleet-vault"
+Environment=FLEET_PORT=8787
+Environment=FLEET_DB=%h/.cache/fleet-app/index.sqlite
+Environment=PYTHONUNBUFFERED=1
+
+# By default the app listens on 127.0.0.1 only. To serve your network, uncomment FLEET_HOST and
+# choose ONE of the two lines below it; the app refuses to start on a network address otherwise.
+#Environment=FLEET_HOST=0.0.0.0
+#   a) require a login (put the token in a root-only drop-in or an EnvironmentFile, not in this file):
+#EnvironmentFile=%h/.config/fleet-app/env
+#        ...containing a line:  FLEET_TOKEN=<long random string>
+#   b) or explicitly accept that anyone on that network can read and edit the vault:
+#Environment=FLEET_ALLOW_NO_TOKEN=1
+
+# HTTPS (needed for "Read config from USB" / Web Serial from another computer). Run scripts/make-cert.sh first.
+#Environment=FLEET_SSL_CERT=%h/.config/fleet-app/tls/server.crt
+#Environment=FLEET_SSL_KEY=%h/.config/fleet-app/tls/server.key
+
+# Optional host snapshot tool (see the README); unset = the button is hidden.
+#Environment=FLEET_TOOL=%h/bin/fleet-snapshot
+
+ExecStart=%h/fleet-app/.venv/bin/python -m app
+Restart=on-failure
+RestartSec=3
+
+[Install]
+WantedBy=default.target

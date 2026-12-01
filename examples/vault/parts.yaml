@@ -1,0 +1,70 @@
+# FPV parts: what's installed on each drone, spares, orders and wishlist.
+# status: installed | in_stock | ordered | wishlist | damaged | returned | used
+# "wishlist" = researched, not bought.
+
+# ── Demo 5" "Kestrel" (demo-5in) ─────────────────────────────
+- id: d5-frame
+  name: 5" freestyle frame, 225 mm
+  category: frame
+  drone: demo-5in
+  status: installed
+- id: d5-fc-f722
+  name: F722 stack flight controller
+  category: fc
+  drone: demo-5in
+  status: damaged
+  repair: R-0001
+  notes: Resets under load. Regulator suspected.
+- id: d5-esc-4in1
+  name: 50 A 4-in-1 ESC
+  category: esc
+  drone: demo-5in
+  status: installed
+  components:
+    firmware: AM32 2.18
+    timing: 15
+- id: d5-motors
+  name: 2306 1900KV motor
+  category: motor
+  qty: 4
+  drone: demo-5in
+  status: installed
+
+# ── Demo whoop (demo-whoop) ──────────────────────────────────
+- id: dw-fc-aio
+  name: F4 all-in-one board with onboard ELRS
+  category: fc
+  drone: demo-whoop
+  status: installed
+
+# ── Spares, orders and wishlist ──────────────────────────────
+- id: spare-props-5in
+  name: 5.1" tri-blade props (bag)
+  category: prop
+  qty: 8
+  status: in_stock
+- id: spare-fc-f722
+  name: Replacement F722 flight controller
+  category: fc
+  for_drone: demo-5in
+  repair: R-0001
+  status: ordered
+  vendor: Example Hobby
+  url: https://shop.example/fc/f722
+  price: 64.99
+  ordered: 2026-01-12
+  eta: 2026-01-20
+- id: mcu-stm32f722
+  name: STM32F722RET6 microcontroller
+  category: chip
+  repair: R-0001
+  status: wishlist
+  vendor: Example Parts
+  price: 9.80
+- id: cap-low-esr-50v
+  name: 470 µF 50 V low-ESR capacitor
+  category: cap
+  qty: 2
+  for_drone: demo-5in
+  status: wishlist
+  price: 1.20

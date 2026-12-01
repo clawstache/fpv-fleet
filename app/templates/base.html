@@ -1,0 +1,37 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="color-scheme" content="dark">
+<meta name="htmx-config" content='{"responseHandling":[{"code":".*","swap":true}],"defaultSwapStyle":"outerHTML"}'>
+<title>{% block title %}Fleet{% endblock %} · FPV Fleet</title>
+<link rel="stylesheet" href="/static/style.css">
+<script src="/static/htmx.min.js" defer></script>
+</head>
+<body>
+<header class="top"><div class="in">
+  <a class="brand" href="/">⟡ Fleet</a>
+  <nav class="main">
+    {% set _path = request.url.path %}
+    <a href="/" class="{{ 'on' if _path == '/' }}">Dashboard</a>
+    <a href="/repairs" class="{{ 'on' if _path.startswith('/repairs') }}">Repairs</a>
+    <a href="/parts" class="{{ 'on' if _path.startswith('/parts') }}">Parts</a>
+    <a href="/shopping" class="{{ 'on' if _path.startswith('/shopping') }}">Orders</a>
+    <a href="/batteries" class="{{ 'on' if _path.startswith('/batteries') }}">Batteries</a>
+    <a href="/flights" class="{{ 'on' if _path.startswith('/flights') }}">Flights</a>
+    <a href="/sites" class="{{ 'on' if _path.startswith('/sites') }}">Sites</a>
+    <a href="/snapshot" class="{{ 'on' if _path.startswith('/snapshot') }}">Snapshot</a>
+    <a href="/qr" class="{{ 'on' if _path.startswith('/qr') }}">QR</a>
+    <a href="/spend" class="{{ 'on' if _path.startswith('/spend') }}">Spend</a>
+    <a href="/setup" class="{{ 'on' if _path.startswith('/setup') }}">Setup</a>
+  </nav>
+  <form class="search" action="/search" method="get"><input type="search" name="q" placeholder="search" value="{{ request.query_params.get('q','') }}" aria-label="search"><button class="small" type="submit">Go</button></form>
+</div></header>
+<main>
+{% if flash %}<div class="flash">{{ flash }}</div>{% endif %}
+{% block content %}{% endblock %}
+</main>
+<footer>fleet-app {{ app_version }}{% if authed %} · vault: {{ settings.vault }} · {% if settings.token %}token on{% else %}no token{% endif %}{% if settings.token %} · <form method="post" action="/logout" style="display:inline"><button class="small" type="submit">log out</button></form>{% endif %}{% endif %}</footer>
+</body>
+</html>

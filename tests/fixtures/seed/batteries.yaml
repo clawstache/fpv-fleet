@@ -1,0 +1,22 @@
+# Battery packs. id = the label written on the pack.
+# EXAMPLE packs for tests only.
+- id: 6S-1300-A          # the label written on the pack
+  cells: 6
+  capacity_mah: 1300
+  chemistry: lipo        # lipo | lihv | liion
+  brand: Example
+  bought: 2025-10-01
+  status: active         # active | storage | retired | damaged
+  drones: [demo-5in]     # compatible drones
+  cycles: 12             # incremented by flight logs or manually
+  ir_mohm: [{date: 2026-01-11, cells: [3.1, 3.0, 3.2, 3.1, 3.0, 3.1]}]   # from the charger
+  notes: ""
+- id: 4S-850-B
+  cells: 4
+  capacity_mah: 850
+  chemistry: lipo
+  status: active
+  drones: [demo-3in]
+  cycles: 3
+  ir_mohm: []
+  notes: ""

@@ -1,0 +1,9 @@
+<div class="err">{{ message }}
+{% if dirty_rel %}
+<form method="post" action="/vault/adopt" style="margin-top:.5rem" class="inline">
+  <input type="hidden" name="file" value="{{ dirty_rel }}">
+  <input type="hidden" name="next" value="{{ request.headers.get('referer') or '/' }}">
+  <button class="small" type="submit">Adopt: commit the pending changes to {{ dirty_rel }} as-is</button>
+</form>
+{% endif %}
+</div>

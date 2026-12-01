@@ -1,0 +1,38 @@
+{% extends "base.html" %}
+{% block title %}Snapshot{% endblock %}
+{% block content %}
+<div class="row"><h1 class="grow">Betaflight snapshot</h1>{% include "_usb.html" %}</div>
+{% if runner.tool_ok %}
+<p class="small muted">Runs the host tool <code>{{ runner.tool }} snapshot</code> on the server (it should only read <code>version</code> + <code>diff all</code> and never <code>save</code>), timeout {{ runner.timeout }} s.</p>
+<form class="inline" hx-post="/snapshot/run" hx-target="#job" method="post" action="/snapshot/run">
+  <input name="note" placeholder="--note (why / what changed)" style="flex:1;min-width:14rem">
+  <button class="primary" type="submit" {{ 'disabled' if job }}>Snapshot now</button>
+</form>
+{% else %}
+<p class="small muted">Read the config in the browser or paste a dump below. (Snapshots from a quad plugged into the server are off: <code>FLEET_TOOL</code> is {{ 'not executable' if runner.tool else 'not set' }}.)</p>
+{% endif %}
+<div id="job">{% if job %}{% with info = job.parsed() %}{% include "_snapshot_job.html" %}{% endwith %}{% endif %}</div>
+
+<h2>Read from this computer's USB (Chrome / Edge)</h2>
+<p class="small muted">Plug the quad into the PC you're browsing from, close Betaflight Configurator, then click. Read-only: <code>version</code> + <code>diff all</code>, then <code>exit</code> (FC reboots, nothing saved to it). Needs the app's secure (HTTPS) address.</p>
+<div class="inline">
+  <select id="ws-drone"><option value="">auto-detect drone</option>{% for d in drones %}<option value="{{ d.key }}">{{ d.name }}</option>{% endfor %}</select>
+  <input id="ws-note" placeholder="note (why / what changed)" style="flex:1;min-width:12rem">
+  <button class="primary" id="ws-read" type="button">Read config from USB</button>
+</div>
+<p class="small" id="ws-status"></p>
+<div id="ws-result"></div>
+
+<h2>…or paste a dump</h2>
+<form hx-post="/snapshot/import" hx-target="#paste-result" method="post" action="/snapshot/import">
+  <textarea name="text" rows="6" style="width:100%" placeholder="Paste the output of `version` and `diff all` from the Betaflight CLI"></textarea>
+  <div class="inline">
+    <select name="drone"><option value="">auto-detect drone</option>{% for d in drones %}<option value="{{ d.key }}">{{ d.name }}</option>{% endfor %}</select>
+    <input name="note" placeholder="note" style="flex:1;min-width:12rem">
+    <button type="submit">Save dump</button>
+  </div>
+</form>
+<div id="paste-result"></div>
+<script src="/static/webserial.js"></script>
+{% if recent %}<h2>Recent runs</h2><ul class="small">{% for j in recent %}<li><a href="/snapshot/job/{{ j.id }}">{{ j.id }}</a> · {{ j.started|int|string }} · {{ 'running' if not j.done else ('timed out' if j.timed_out else 'rc ' ~ j.returncode) }}</li>{% endfor %}</ul>{% endif %}
+{% endblock %}
