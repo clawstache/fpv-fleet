@@ -284,6 +284,10 @@ There is no tool that writes to a flight controller, and none that reads arbitra
 `index.html` and an `assets/` folder). It is then served at `/`, talks to `/api/*`, and the built-in
 pages remain available under `/classic/`. Without it the built-in pages are served at `/`.
 
+The single-page UI this was built alongside, including the tuning view and the tuning-session format
+handled by `app/tunes.py`, is based on [PIDtuna](https://github.com/Manwe-777/pid-tuna) by Manwe-777
+(AGPL-3.0). It is not included in this repository.
+
 ## Deploy
 
 **systemd (user unit).** `deploy/fleet-app.service` is a template: edit the paths, choose a token or
@@ -344,6 +348,11 @@ deploy/            systemd unit template
 
 Vendored htmx: **2.0.4**, `app/static/htmx.min.js`, sha256
 `e209dda5c8235479f3166defc7750e1dbcd5a5c1808b7792fc2e6733768fb447`.
+
+## Credits
+
+Tuning features build on [PIDtuna](https://github.com/Manwe-777/pid-tuna) by Manwe-777, a modern port
+of PIDtoolbox. Thanks to its author.
 
 ## License
 
