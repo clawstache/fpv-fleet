@@ -75,7 +75,7 @@ def main() -> int:
     results: list[tuple[str, int]] = []
 
     pages = ["/", "/repairs", "/parts", "/batteries", "/flights", "/sites", "/shopping", "/spend", "/qr", "/snapshot",
-             "/setup", "/search?q=multimeter", "/phase2/firmware", "/api/fleet",
+             "/setup", "/search?q=multimeter", "/api/fleet",
              "/drone/demo-5in", "/drone/demo-3in", "/drone/demo-10in", "/drone/demo-whoop",
              "/drone/demo-5in?tab=config", "/drone/demo-5in/remap",
              "/repairs/R-0001", "/parts/d5-frame", "/batteries/6S-1300-A", "/note/Demo%20radio"]

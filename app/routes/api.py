@@ -15,7 +15,7 @@ from .. import seed, render
 from ..vault import add_changelog_text, parse_ports_section
 from ..web import base_url
 from .drones import overview_md
-from .dashboard import _qr_items, radio_card, shopping_recheck, PHASE2
+from .dashboard import _qr_items, radio_card, shopping_recheck
 from ..tunes import parse_session
 
 from .. import bfparse
@@ -332,11 +332,6 @@ def snapshot_console(request: Request):
     c = ctx(request)
     return {'drones': [{'key': d.key} for d in c.vault.drones()], 'usb': usb_ports(),
             'jobs': list(reversed(c.runner.jobs))[:5]}
-
-
-@router.get('/phase2')
-def phase2():
-    return PHASE2
 
 
 @router.get('/shopping')

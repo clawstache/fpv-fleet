@@ -345,11 +345,6 @@ deploy/            systemd unit template
 Vendored htmx: **2.0.4**, `app/static/htmx.min.js`, sha256
 `e209dda5c8235479f3166defc7750e1dbcd5a5c1808b7792fc2e6733768fb447`.
 
-## Roadmap
-
-Not built, listed so nobody looks for them: a firmware version tracker, outgoing notifications,
-blackbox log analysis. The pages under `/phase2/…` only describe these ideas.
-
 ## License
 
 MIT, see [LICENSE](LICENSE). Security notes and how to report a problem: [SECURITY.md](SECURITY.md).

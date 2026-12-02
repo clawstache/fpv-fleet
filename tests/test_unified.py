@@ -78,7 +78,7 @@ def test_unified_writes(client):
     flight=client.get('/api'+resp.json()['url']).json()
     assert flight['duration_s']==120 and flight['files']==['test.csv']
     assert client.post('/api/shopping/recheck').status_code==400
-    for path in ('phase2','shopping','snapshot-console'):
+    for path in ('shopping','snapshot-console'):
         assert client.get('/api/'+path).is_success
 
 

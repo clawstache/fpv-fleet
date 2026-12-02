@@ -21,8 +21,6 @@
 <p class="small">The app refuses to write to a file with pending changes (409). Adopt commits that file as-is so the app can edit it; Obsidian edits are kept.</p>
 <div class="tbl"><table>{% for f in dirty %}<tr><td><code>{{ f }}</code></td><td><form method="post" action="/vault/adopt" class="inline"><input type="hidden" name="file" value="{{ f }}"><input type="hidden" name="next" value="/setup"><button class="small" type="submit">adopt</button></form></td></tr>{% endfor %}</table></div>
 {% else %}<p class="muted">Clean.</p>{% endif %}
-<h2>Roadmap</h2>
-<p class="small muted">Ideas, not features: <a href="/phase2/firmware">Firmware tracker</a> · <a href="/phase2/notifications">Notifications</a> · <a href="/phase2/blackbox">Blackbox analysis</a></p>
 <h2>API</h2>
 <p class="small">JSON endpoints under <code>/api/…</code> (<a href="/api/docs">docs</a>); send the token as <code>Authorization: Bearer</code> or <code>X-Fleet-Token</code>.</p>
 {% endblock %}

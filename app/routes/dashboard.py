@@ -1,4 +1,4 @@
-"""Dashboard, search, login, setup, notes, QR labels, spend, shopping, roadmap pages."""
+"""Dashboard, search, login, setup, notes, QR labels, spend, shopping pages."""
 from __future__ import annotations
 
 import io
@@ -249,20 +249,3 @@ def shopping_recheck(request: Request):
     except (OSError, subprocess.TimeoutExpired) as e:
         out = f"failed: {e}"
     return PlainTextResponse(out)
-
-
-# ---- roadmap (ideas that are not built; kept as plain pages so links and the API stay stable) ----
-
-PHASE2 = {
-    "firmware": ("Firmware tracker", "Current vs latest Betaflight / AM32 / ELRS / EdgeTX versions. Would need an opt-in network fetch."),
-    "notifications": ("Notifications", "Outgoing webhook: pack storage reminders, part ETA, stale open repairs."),
-    "blackbox": ("Blackbox analysis", "Upload + summary via `blackbox_decode` if present on the host; EdgeTX log import; GPS track map."),
-}
-
-
-@router.get("/phase2/{name}")
-def phase2(request: Request, name: str):
-    if name not in PHASE2:
-        raise NotFound("unknown")
-    title, desc = PHASE2[name]
-    return page(request, "phase2.html", 200, title=title, desc=desc, items=PHASE2)

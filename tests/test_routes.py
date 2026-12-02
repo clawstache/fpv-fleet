@@ -28,7 +28,8 @@ def test_dashboard_and_setup_flow(client, vault_dir):
     assert client.get("/note/Index").status_code == 200
     assert client.get("/note/Demo 5in - Kestrel", follow_redirects=False).status_code == 303
     assert client.get("/note/zzz").status_code == 404
-    assert client.get("/phase2/nope").status_code == 404
+    for gone in ("/phase2/firmware", "/classic/phase2/firmware", "/api/phase2"):  # placeholder pages removed
+        assert client.get(gone).status_code == 404
     assert client.get("/login", follow_redirects=False).status_code == 303  # no token configured
     assert client.get("/qr/nope/x.svg").status_code == 404
     assert client.get("/qr?kind=battery").status_code == 200

@@ -213,7 +213,7 @@ PAGES = ["/", "/drone/demo-5in", "/repairs", "/parts", "/batteries"]
 def test_accept_09_smoke_pages_200(client):
     for p in PAGES + ["/drone/demo-3in", "/drone/demo-10in", "/drone/demo-whoop", "/repairs/R-0001", "/parts/d5-frame",
                       "/batteries/6S-1300-A", "/flights", "/sites", "/shopping", "/spend", "/qr", "/snapshot", "/setup",
-                      "/search?q=frame", "/drone/demo-5in/remap", "/note/Demo radio", "/phase2/firmware",
+                      "/search?q=frame", "/drone/demo-5in/remap", "/note/Demo radio",
                       "/flights/new", "/repairs/new?drone=demo-5in", "/parts/new"]:
         r = client.get(p)
         assert r.status_code == 200, (p, r.status_code, r.text[:300])
