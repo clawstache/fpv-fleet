@@ -1,9 +1,10 @@
 """Version 1 PIDtuna session interchange (JSON only, never flight logs)."""
+import json
 import re
 from typing import Annotated, Literal
 from datetime import datetime
 from pydantic import BaseModel, ConfigDict, Field, ValidationError, field_validator
-from .vault import BadInput
+from .vault import BadInput, NotFound
 
 Stage = Annotated[int, Field(ge=0, lt=8)]
 Short = Annotated[str, Field(max_length=100)]
@@ -60,3 +61,61 @@ def parse_session(raw):
     if len(set(t.id for t in session.tests)) != len(session.tests):
         raise BadInput('Duplicate test id')
     return session.model_dump(exclude_none=True)
+
+
+# ---- reading saved sessions (tunes/<drone>/<stamp>.json) for the built-in pages --------------------
+
+SESSION_FILE_RE = re.compile(r"[0-9]{8}T[0-9]{12}Z\.json")
+
+
+def _session_file(vault, key: str, name: str):
+    """Path of one saved session. Drone first, then the exact file-name pattern, then a real file
+    (not a link) that sits directly in tunes/<drone>/."""
+    base = vault._drone_dir("tunes", key)
+    if not SESSION_FILE_RE.fullmatch(name or ""):
+        raise NotFound("saved session not found")
+    p = base / name
+    if p.is_symlink() or not p.is_file() or p.resolve().parent != base:
+        raise NotFound("saved session not found")
+    return p
+
+
+def _saved_at(name: str) -> datetime | None:
+    try:
+        return datetime.strptime(name, "%Y%m%dT%H%M%S%fZ.json")
+    except ValueError:
+        return None
+
+
+def load_session(vault, key: str, name: str) -> dict:
+    """One saved session as stored. A file that is not a JSON object is reported, not rendered."""
+    p = _session_file(vault, key, name)
+    try:
+        data = json.loads(p.read_text())
+    except (ValueError, UnicodeDecodeError) as e:
+        raise BadInput(f"{name} is not valid JSON") from e
+    if not isinstance(data, dict):
+        raise BadInput(f"{name} is not a saved session")
+    return data
+
+
+def saved_sessions(vault, key: str) -> list[dict]:
+    """Saved sessions of a drone, newest first: file name, time saved and a few fields for the list."""
+    base = vault._drone_dir("tunes", key)
+    out = []
+    if not base.is_dir():
+        return out
+    for p in sorted(base.iterdir(), reverse=True):
+        if not SESSION_FILE_RE.fullmatch(p.name) or p.is_symlink() or not p.is_file():
+            continue
+        row = {"file": p.name, "saved": _saved_at(p.name), "name": "", "stage": None, "tests": None}
+        try:
+            data = json.loads(p.read_text())
+        except (ValueError, UnicodeDecodeError):
+            data = None
+        if isinstance(data, dict):
+            tests = data.get("tests")
+            row.update(name=str(data.get("name") or ""), stage=data.get("stage"),
+                       tests=len(tests) if isinstance(tests, list) else None)
+        out.append(row)
+    return out

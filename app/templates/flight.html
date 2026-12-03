@@ -12,4 +12,7 @@
   <dt>Folder</dt><dd><code>{{ f.rel }}</code></dd>
   {% if f.files %}<dt>Files</dt><dd>{% for n in f.files %}<a href="/flights/{{ f.drone }}/{{ f.dir }}/{{ n|urlq }}">{{ n }}</a>{{ ', ' if not loop.last }}{% endfor %}</dd>{% endif %}
 </dl>
+{% if has_blackbox %}<h2>Blackbox analysis</h2>
+<p class="small muted">Download the log above, then open it in the analyser.</p>
+{% include "_blackbox.html" %}{% endif %}
 {% endblock %}

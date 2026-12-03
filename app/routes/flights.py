@@ -14,9 +14,13 @@ router = APIRouter()
 
 
 @router.get("/flights")
-def flights(request: Request, drone: str = ""):
+def flights(request: Request, drone: str = "", q: str = ""):
     v = ctx(request).vault
-    return page(request, "flights.html", flights=v.flights(drone or None), drone=drone)
+    rows = v.flights(drone or None)
+    if q:
+        ql = q.lower()
+        rows = [f for f in rows if ql in " ".join(str(f.get(k) or "") for k in ("date", "drone", "battery", "site", "outcome", "notes", "dir")).lower()]
+    return page(request, "flights.html", flights=rows, drone=drone, q=q)
 
 
 @router.get("/flights/new")
@@ -63,7 +67,8 @@ def flight(request: Request, drone: str, dirname: str):
     if f.get("outcome") != "ok":
         repair_url = (f"/repairs/new?drone={drone}&title=" + quote(f"{f.get('outcome')} on {str(f.get('date', ''))[:10]}" + (f" at {f['site']}" if f.get("site") else ""))
                       + "&flight=" + quote(f["rel"]) + "&symptoms=" + quote(str(f.get("notes") or "")))
-    return page(request, "flight.html", f=f, repair_url=repair_url)
+    has_blackbox = any(str(n).lower().endswith((".bbl", ".bfl")) for n in f.get("files") or [])
+    return page(request, "flight.html", f=f, repair_url=repair_url, has_blackbox=has_blackbox)
 
 
 @router.get("/flights/{drone}/{dirname}/{name}")

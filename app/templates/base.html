@@ -3,10 +3,11 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<meta name="color-scheme" content="dark">
+<meta name="color-scheme" content="dark light">
 <meta name="htmx-config" content='{"responseHandling":[{"code":".*","swap":true}],"defaultSwapStyle":"outerHTML"}'>
 <title>{% block title %}Fleet{% endblock %} · FPV Fleet</title>
 <link rel="stylesheet" href="/static/style.css">
+<script>try{var t=localStorage.getItem("fleet-theme");if(t==="light"||t==="dark")document.documentElement.dataset.theme=t}catch(e){}</script>
 <script src="/static/htmx.min.js" defer></script>
 </head>
 <body>
@@ -15,6 +16,7 @@
   <nav class="main">
     {% set _path = request.url.path %}
     <a href="/" class="{{ 'on' if _path == '/' }}">Dashboard</a>
+    <a href="/drones" class="{{ 'on' if _path.startswith('/drone') }}">Drones</a>
     <a href="/repairs" class="{{ 'on' if _path.startswith('/repairs') }}">Repairs</a>
     <a href="/parts" class="{{ 'on' if _path.startswith('/parts') }}">Parts</a>
     <a href="/shopping" class="{{ 'on' if _path.startswith('/shopping') }}">Orders</a>
@@ -25,6 +27,7 @@
     <a href="/qr" class="{{ 'on' if _path.startswith('/qr') }}">QR</a>
     <a href="/spend" class="{{ 'on' if _path.startswith('/spend') }}">Spend</a>
     <a href="/setup" class="{{ 'on' if _path.startswith('/setup') }}">Setup</a>
+    <a href="{{ blackbox_url }}" target="_blank" rel="noopener" title="{{ blackbox_credit }}: opens in a new tab, runs in your browser, logs are not uploaded">Blackbox analysis ↗</a>
   </nav>
   <form class="search" action="/search" method="get"><input type="search" name="q" placeholder="search" value="{{ request.query_params.get('q','') }}" aria-label="search"><button class="small" type="submit">Go</button></form>
 </div></header>
@@ -32,6 +35,7 @@
 {% if flash %}<div class="flash">{{ flash }}</div>{% endif %}
 {% block content %}{% endblock %}
 </main>
-<footer>fleet-app {{ app_version }}{% if authed %} · vault: {{ settings.vault }} · {% if settings.token %}token on{% else %}no token{% endif %}{% if settings.token %} · <form method="post" action="/logout" style="display:inline"><button class="small" type="submit">log out</button></form>{% endif %}{% endif %}</footer>
+<footer><button class="small" type="button" id="theme" aria-label="Switch between the dark and the light theme">Light / dark</button> · Blackbox analysis: <a href="{{ blackbox_url }}" target="_blank" rel="noopener">{{ blackbox_credit }}</a> (in your browser; logs are not uploaded) · fleet-app {{ app_version }}{% if authed %} · vault: {{ settings.vault }} · {% if settings.token %}token on{% else %}no token{% endif %}{% if settings.token %} · <form method="post" action="/logout" style="display:inline"><button class="small" type="submit">log out</button></form>{% endif %}{% endif %}</footer>
+<script>document.getElementById("theme").onclick=function(){var r=document.documentElement,t=r.dataset.theme==="light"?"dark":"light";r.dataset.theme=t;try{localStorage.setItem("fleet-theme",t)}catch(e){}}</script>
 </body>
 </html>

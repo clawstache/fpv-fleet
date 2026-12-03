@@ -52,7 +52,12 @@ Do not point the app at a vault written by someone you do not trust.
   anything that is not an image or PDF is sent as a download. Request bodies are capped while they
   are being received.
 - **Paths.** Every route that serves or writes a file checks the drone, part or ticket first and
-  then that the resolved path is inside the directory it belongs to.
+  then that the resolved path is inside the directory it belongs to. Reference docs are looked up
+  through their owner's `docs.yaml`, so only files that were uploaded as docs can be fetched.
+- **One link that leaves the app.** "Blackbox analysis" opens the hosted PIDtuna
+  (`manwe-777.github.io/pid-tuna`) in a new tab with `rel="noopener"`. The app loads nothing from
+  that site, sends it nothing from the vault, and `Referrer-Policy: same-origin` keeps the address
+  of the page you came from out of the request. What you do on that site is between you and it.
 
 ## Recommendations
 

@@ -65,6 +65,11 @@ templates = Jinja2Templates(directory=str(TEMPLATES))
 env = templates.env
 env.globals["app_version"] = __version__
 env.globals["now"] = lambda: dt.datetime.now()
+# Blackbox log analysis is not part of this app: the pages link to the hosted PIDtuna instead.
+BLACKBOX_URL = "https://manwe-777.github.io/pid-tuna/"
+BLACKBOX_CREDIT = "PIDtuna by Manwe-777"
+env.globals["blackbox_url"] = BLACKBOX_URL
+env.globals["blackbox_credit"] = BLACKBOX_CREDIT
 
 
 def _money(v: Any) -> str:
@@ -134,7 +139,21 @@ env.filters["age"] = _age
 env.filters["badge"] = _badge
 env.filters["md"] = _md
 env.filters["mdi"] = _mdi
+def _filesize(n: Any) -> str:
+    """Bytes as a short human size; anything that is not a number (hand-edited metadata) prints as nothing."""
+    try:
+        n = int(n)
+    except (TypeError, ValueError):
+        return ""
+    if n >= 1024 * 1024:
+        return f"{n / (1024 * 1024):.1f} MB"
+    if n >= 1024:
+        return f"{n / 1024:.0f} kB"
+    return f"{n} B"
+
+
 env.filters["http_url"] = http_url
+env.filters["filesize"] = _filesize
 env.filters["urlq"] = lambda s: quote(str(s), safe="")
 env.filters["tojson_pretty"] = lambda o: json.dumps(o, indent=2, default=str)
 
@@ -190,7 +209,10 @@ def referer_path(request: Request, default: str = "/") -> str:
 
 def redirect(url: str, flash: str | None = None, status: int = 303) -> RedirectResponse:
     if flash:
+        url, _, anchor = url.partition("#")   # the flash goes in the query, which sits before any #anchor
         url += ("&" if "?" in url else "?") + "flash=" + quote(flash)
+        if anchor:
+            url += "#" + anchor
     return RedirectResponse(url, status_code=status)
 
 

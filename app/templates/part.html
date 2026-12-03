@@ -1,4 +1,5 @@
 {% extends "base.html" %}
+{% import "_docs.html" as docui %}
 {% block title %}{{ p.name }}{% endblock %}
 {% block content %}
 <div class="row"><h1 class="grow">{{ p.name }}</h1><span class="badge {{ p.status|badge }}">{{ p.status }}</span><a class="btn small" href="/parts/{{ p.id }}?edit=1">Edit</a></div>
@@ -11,7 +12,8 @@
   {% if p.repair %}<dt>Repair</dt><dd><a href="/repairs/{{ p.repair }}">{{ p.repair }}</a>{% if repair %} — {{ repair.title }} ({{ repair.status }}){% endif %}</dd>{% endif %}
   {% if p.vendor or p.url %}<dt>Vendor</dt><dd>{% if p.url|http_url %}<a href="{{ p.url|http_url }}" rel="noopener noreferrer">{{ p.vendor or p.url }}</a>{% else %}{{ p.vendor or p.url }}{% endif %}</dd>{% endif %}
   {% if p.price is not none %}<dt>Price</dt><dd>{{ p.price|money }} each · {{ p.total|money }} total</dd>{% endif %}
-  {% if p.ordered %}<dt>Ordered</dt><dd>{{ p.ordered }}{% if p.eta %} → ETA {{ p.eta }}{% endif %}</dd>{% endif %}
+  {% if p.bought %}<dt>Bought</dt><dd>{{ p.bought }}</dd>{% endif %}
+  {% if p.ordered or p.order %}<dt>Ordered</dt><dd>{{ p.ordered or '' }}{% if p.order %} <span class="muted">order</span> <span class="mono">{{ p.order }}</span>{% endif %}{% if p.eta %} → ETA {{ p.eta }}{% endif %}</dd>{% elif p.eta %}<dt>ETA</dt><dd>{{ p.eta }}</dd>{% endif %}
   {% if p.received %}<dt>Received</dt><dd>{{ p.received }}</dd>{% endif %}
   {% if p.tracking %}<dt>Tracking</dt><dd>{% if p.tracking_url %}<a href="{{ p.tracking_url }}" rel="noopener">{{ p.tracking }}</a>{% else %}{{ p.tracking }}{% endif %}</dd>{% endif %}
   {% if p.notes %}<dt>Notes</dt><dd>{{ p.notes }}</dd>{% endif %}
@@ -31,6 +33,18 @@
   {% if p.status == 'wishlist' %}<form method="post" action="/parts/{{ p.id }}"><input type="hidden" name="status" value="ordered"><button type="submit">Mark ordered</button></form>{% endif %}
 </div>
 {% if p.history %}<h2>History</h2><ul class="small">{% for h in p.history %}<li>{{ h.date }}: {{ h.from }} → {{ h.to }}{% if h.note %} — {{ h.note }}{% endif %}</li>{% endfor %}</ul>{% endif %}
+
+<section id="docs">
+<div class="row"><h2 class="grow">Reference docs <span class="muted small">pinouts, wiring, schematics, manuals, datasheets</span></h2></div>
+{{ docui.doc_error(docs) }}
+{{ docui.doc_filter(docs, '/parts/' ~ p.id, '#docs') }}
+{% set here = '/parts/' ~ p.id ~ ('?doc_type=' ~ docs.active if docs.active else '') ~ '#docs' %}
+{% if docs.shown %}{{ docui.doc_cards(docs.groups[0].docs, true, here) }}
+{% elif docs.total %}<p class="muted">No {{ docs.active }} docs for this part.</p>
+{% elif not docs.error %}<p class="muted">No docs for this part yet.</p>{% endif %}
+<details {{ 'open' if not docs.total }}><summary>Add a doc to this part</summary>{{ docui.doc_form(docs, '/parts/' ~ p.id ~ '#docs') }}</details>
+{% if p.any_drone %}<p class="small muted">These also appear on <a href="/drone/{{ p.any_drone }}?tab=docs">{{ p.any_drone }}</a>'s Docs tab while the part is assigned to it.</p>{% endif %}
+</section>
 
 <h2>Component settings</h2>
 <p class="small muted">Free-form key/value records stored under <code>components:</code> for this part in parts.yaml — e.g. ESC: firmware, kv, poles, timing, pwm, startup_power, reversed; RX: model, version, packet_rate (never the bind phrase); VTX: model, fw, channel, power; GPS: model, baud, compass.</p>

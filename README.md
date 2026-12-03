@@ -13,6 +13,11 @@ never overwritten. SQLite is only a rebuildable search cache.
 **The app never talks to a flight controller.** Config snapshots are read in your browser over
 Web Serial (read-only: `version` + `diff all`), pasted in, or produced by an optional host tool.
 
+**The built-in pages are the whole UI.** Everything below is done in the server-rendered pages that
+ship in this repository; nothing else needs to be built or installed. Blackbox log analysis is the
+one thing the app does not do itself: the pages link to the hosted
+[PIDtuna](https://manwe-777.github.io/pid-tuna/) for that (see [Blackbox analysis](#blackbox-analysis)).
+
 Stack: Python 3.13+ · FastAPI · Jinja2 + htmx (vendored) · SQLite FTS5 · ruamel.yaml · markdown-it-py.
 No Node build, no CDN, no telemetry.
 
@@ -61,7 +66,7 @@ Everything is configured with environment variables.
 | `FLEET_BASE_URL` | request URL | Public URL of the app: baked into QR labels and accepted as an `Origin` (set it behind a reverse proxy). |
 | `FLEET_DB` | `~/.cache/fleet-app/index.sqlite` | Search cache. Delete it any time. |
 | `FLEET_SSL_CERT`, `FLEET_SSL_KEY` | unset | Serve HTTPS with this certificate and key (see [HTTPS](#https-and-web-serial)). |
-| `FLEET_UI_DIR` | unset | Directory of a separately built single-page UI to serve at `/` (see [Optional SPA](#optional-single-page-ui)). |
+| `FLEET_UI_DIR` | unset | Not needed. Directory of a separately built single-page UI to serve at `/` instead of the built-in pages (see [Optional SPA](#optional-single-page-ui)). |
 | `FLEET_TOOL` | unset | Optional host snapshot command (see [Config snapshots](#config-snapshots)). Unset = the button is hidden. |
 | `FLEET_SNAPSHOT_TIMEOUT` | `90` | Seconds before a hung `FLEET_TOOL` run is killed. |
 | `FLEET_STOCK_SCRIPT` | unset | Optional host script behind the "Re-check stock" button on the Orders page. Never run automatically. |
@@ -115,7 +120,7 @@ flights/<drone>/<stamp>-<slug>/flight.yaml (+ attached logs)
 checklists/<drone>.yaml        commissioning and pre-flight checklists
 photos/<drone>/…               uploaded photos; photo-captions/<drone>.json
 docs/parts/<part-id>/… docs/drones/<drone>/…   reference docs + a docs.yaml metadata list each
-tunes/<drone>/<stamp>.json     tuning sessions saved by the optional SPA
+tunes/<drone>/<stamp>.json     tuning sessions saved through the API; listed read-only on the drone page
 radio-backups/<date>/…         listed on the dashboard, never modified
 ```
 
@@ -230,6 +235,33 @@ The decoded names for serial functions, modes and adjustments come from lookup t
 **unverified** against the Betaflight sources (see the caveat at the top of `app/bfparse.py`). The raw
 numbers are always shown next to them.
 
+## Reference docs
+
+Pinouts, wiring diagrams, schematics, manuals and datasheets are attached to the part they describe
+(on the part's page) or to a drone as a whole (on the drone's **Docs** tab). A drone's Docs tab and
+its overview show the docs of every part assigned to it, grouped by part, flight controller first,
+followed by the drone's own. Each doc has a type, a caption, an optional source URL and a revision
+note (which hardware revision it was drawn for, and whether you checked it on your board); the list
+can be narrowed to one type. Images are shown as thumbnails, PDFs and text files as links.
+
+Accepted files: png, jpg, gif, webp, avif, pdf, txt and md, 25 MB each. Every upload and every
+delete is one commit in the vault, so a deleted doc stays in the vault's git history. The files live
+in `docs/parts/<part-id>/` and `docs/drones/<drone>/` next to a `docs.yaml` that holds the metadata.
+Because a part's docs belong to the part, they follow it when it moves to another drone.
+
+## Blackbox analysis
+
+The app stores blackbox logs you attach to a flight, but it does not analyse them. For that, the
+navigation bar, every drone page and every flight with a log carry a **Blackbox analysis** link to
+[PIDtuna by Manwe-777](https://manwe-777.github.io/pid-tuna/), a separate app hosted by its author.
+It opens in a new tab. The analysis runs in your browser there: you pick the `.bbl` / `.bfl` file
+from your disk and it is not uploaded. Nothing from the vault is sent along, and the app loads no
+code from that site.
+
+The PID, filter and rate values of a drone's latest config snapshot are on its **Config** tab.
+Tuning sessions stored in `tunes/<drone>/` (written through `POST /api/drones/{key}/tunes`) are
+listed read-only on the drone's **Tunes** tab.
+
 ## JSON API
 
 Same token as the web UI; JSON in and out; errors as `{"error": …, "status": …}` with 400/404/409.
@@ -253,6 +285,8 @@ GET  /api/drones/{key}/docs?type=        {drone: [...], parts: [{id, name, categ
 POST /api/{parts|drones}/{id}/docs       multipart: file (png/jpg/webp/gif/avif/pdf/txt/md, 25 MB), type, caption, source_url, revision_note
 GET  /api/{parts|drones}/{id}/docs/{doc}       metadata        …/{doc}/file   the file itself
 POST /api/{parts|drones}/{id}/docs/{doc}/delete   (or DELETE …/docs/{doc})
+GET  /api/drones/{key}/tunes             saved tuning sessions (file names)      …/tunes/{file}   one session
+POST /api/drones/{key}/tunes             save a session (JSON, version 1; needs a git-backed vault)
 ```
 
 Scripts and other non-browser clients need no special headers. A request that carries an `Origin`
@@ -280,13 +314,18 @@ There is no tool that writes to a flight controller, and none that reads arbitra
 
 ## Optional single-page UI
 
-`FLEET_UI_DIR` may point at the build output of a separate single-page front end (a directory with
-`index.html` and an `assets/` folder). It is then served at `/`, talks to `/api/*`, and the built-in
-pages remain available under `/classic/`. Without it the built-in pages are served at `/`.
+You do not need this. The built-in pages are the default and cover everything the app does; leave
+`FLEET_UI_DIR` unset and they are served at `/`.
 
-The single-page UI this was built alongside, including the tuning view and the tuning-session format
-handled by `app/tunes.py`, is based on [PIDtuna](https://github.com/Manwe-777/pid-tuna) by Manwe-777
-(AGPL-3.0). It is not included in this repository.
+The variable is still supported for anyone who wants to put a front end of their own on top of the
+JSON API: `FLEET_UI_DIR` may point at the build output of a separate single-page UI (a directory with
+`index.html` and an `assets/` folder). It is then served at `/`, talks to `/api/*`, and the built-in
+pages remain available under `/classic/`.
+
+The single-page UI this app was once run with embedded a blackbox analyser based on
+[PIDtuna](https://github.com/Manwe-777/pid-tuna) by Manwe-777 (AGPL-3.0), and wrote the tuning-session
+format that `app/tunes.py` validates. It was never part of this repository, and none of its code is
+in the built-in pages: they link to the hosted PIDtuna instead (see [Blackbox analysis](#blackbox-analysis)).
 
 ## Deploy
 
@@ -332,12 +371,13 @@ app/main.py        application factory, request guard (network / cross-site / to
 app/config.py      settings from the environment, startup checks
 app/healthcheck.py python -m app.healthcheck: GET /healthz, exit status for container health checks
 app/web.py         templates, auth helpers, cross-site check, safe file responses
+app/tunes.py       tuning-session format (validation for the API, read-only listing for the pages)
 app/vault.py       fleet.json, notes, YAML, repairs, flights, checklists, photos, docs; surgical edits; git, lock, dirty guard
 app/bfparse.py     Betaflight dump parser, diff, lint + switch drift, remap helper
 app/index.py       SQLite FTS5 search cache
 app/snapshot.py    optional host snapshot tool runner, /dev/ttyACM* presence
 app/mcp_server.py  optional MCP server over the JSON API
-app/routes/        dashboard, drones, repairs, parts, batteries, flights (+ sites), snapshot, api
+app/routes/        dashboard, drones, docs, repairs, parts, batteries, flights (+ sites), snapshot, api
 app/templates/     Jinja2 + htmx fragments (_*.html)
 app/static/        style.css, webserial.js, htmx.min.js (vendored)
 examples/vault/    invented example fleet
@@ -351,8 +391,9 @@ Vendored htmx: **2.0.4**, `app/static/htmx.min.js`, sha256
 
 ## Credits
 
-Tuning features build on [PIDtuna](https://github.com/Manwe-777/pid-tuna) by Manwe-777, a modern port
-of PIDtoolbox. Thanks to its author.
+Blackbox analysis is [PIDtuna](https://github.com/Manwe-777/pid-tuna) by Manwe-777, a modern port of
+PIDtoolbox, which the pages link to at <https://manwe-777.github.io/pid-tuna/>. It is a separate
+AGPL-3.0 project and no part of it is included here. Thanks to its author.
 
 ## License
 

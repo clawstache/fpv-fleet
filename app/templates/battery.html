@@ -13,6 +13,10 @@
   {% if b.status != 'retired' %}<form method="post" action="/batteries/{{ b.id }}/status"><input type="hidden" name="status" value="retired"><button class="danger" type="submit">Retire</button></form>{% endif %}
   {% if b.status != 'active' %}<form method="post" action="/batteries/{{ b.id }}/status"><input type="hidden" name="status" value="active"><button type="submit">Set active</button></form>{% endif %}
 </div>
+<div class="row" style="margin:.6rem 0">
+  <form class="inline" method="post" action="/batteries/{{ b.id }}/status"><label>Status <select name="status">{% for s in statuses %}<option value="{{ s }}" {{ 'selected' if s == b.status }}>{{ s }}</option>{% endfor %}</select></label><button type="submit">Change status</button></form>
+  <form class="inline" method="post" action="/batteries/{{ b.id }}/event"><label>Event <select name="event">{% for e in events %}<option value="{{ e }}">{{ e }}</option>{% endfor %}</select></label><button type="submit">Record event (today)</button></form>
+</div>
 
 {% if edit %}<h2>Edit</h2><form class="stack" method="post" action="/batteries/{{ b.id }}/edit">
   <div class="row"><label>Cells <input name="cells" type="number" value="{{ b.cells }}" style="width:5rem"></label><label>mAh <input name="capacity_mah" type="number" value="{{ b.capacity_mah }}" style="width:7rem"></label><label>Chem <select name="chemistry">{% for c in chemistries %}<option {{ 'selected' if c == b.chemistry }}>{{ c }}</option>{% endfor %}</select></label></div>

@@ -1,0 +1,17 @@
+{% extends "base.html" %}
+{% block title %}Saved session · {{ d.name }}{% endblock %}
+{% block content %}
+<div class="row"><h1 class="grow">{{ s.name or 'Saved tuning session' }}</h1><a class="btn small" href="/drone/{{ key }}?tab=tunes">All sessions</a><a class="btn small" href="/api/drones/{{ key }}/tunes/{{ file|urlq }}">JSON</a></div>
+<div class="sub small"><a href="/drone/{{ key }}">{{ d.name }}</a> · <code>tunes/{{ key }}/{{ file }}</code> · read-only{% if s.stage is number %} · stopped at stage {{ s.stage + 1 }}{% endif %}</div>
+
+<h2>Stages</h2>
+{% if stages %}<div class="tbl"><table><tr><th>Stage</th><th>Checks</th><th>Notes</th></tr>
+{% for st in stages %}<tr><td>{{ st.n }}</td><td class="mono">{% for c in st.checks %}{{ '☑' if c else '☐' }}{% endfor %}</td><td>{{ st.note }}</td></tr>{% endfor %}
+</table></div>{% else %}<p class="muted">No stage notes in this file.</p>{% endif %}
+
+<h2>Test flights ({{ tests|length }})</h2>
+{% if tests %}<div class="tbl"><table><tr><th>When</th><th>Stage</th><th>Setting</th><th>Before → after</th><th>Observation</th><th>Motors</th><th>Decision</th><th>Log</th></tr>
+{% for t in tests %}<tr><td class="small mono">{{ t.created }}</td><td>{{ t.stage + 1 if t.stage is number else '' }}</td><td>{{ t.setting }}</td><td class="mono">{{ t.before }} → {{ t.after }}</td><td class="small">{{ t.observation }}</td><td>{{ t.heat }}</td><td><span class="badge {{ 'ok' if t.outcome == 'Keep' else ('bad' if t.outcome == 'Revert' else 'warn') }}">{{ t.outcome }}</span></td><td class="small mono">{% if t.log is mapping %}{{ t.log.filename }} #{{ t.log.logIndex }}{% endif %}</td></tr>{% endfor %}
+</table></div>{% else %}<p class="muted">No test flights recorded in this session.</p>{% endif %}
+{% include "_blackbox.html" %}
+{% endblock %}

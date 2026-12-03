@@ -1,10 +1,11 @@
-"""Parts inventory, orders, BOM moves, component settings."""
+"""Parts inventory, orders, BOM moves, component settings, and each part's reference docs panel."""
 from __future__ import annotations
 
 from fastapi import APIRouter, Request
 
 from ..vault import PART_CATEGORIES, PART_STATUSES, BadInput
 from ..web import Fields, ctx, page, redirect, safe_next
+from .docs import docs_view
 
 router = APIRouter()
 EDITABLE = ["name", "category", "qty", "status", "drone", "for_drone", "repair", "vendor", "url", "price", "ordered", "eta", "tracking", "notes"]
@@ -52,7 +53,8 @@ def part(request: Request, pid: str):
     if request.query_params.get("edit") == "1":
         return page(request, "part_form.html", p=p, drone=p.get("drone", ""), repair=p.get("repair", ""), status=p["status"],
                     statuses=PART_STATUSES, categories=PART_CATEGORIES, repairs=v.repairs())
-    return page(request, "part.html", p=p, statuses=PART_STATUSES, categories=PART_CATEGORIES, repair=repair, repairs=v.repairs())
+    return page(request, "part.html", p=p, statuses=PART_STATUSES, categories=PART_CATEGORIES, repair=repair, repairs=v.repairs(),
+                docs=docs_view(v, "parts", pid, request.query_params.get("doc_type", "")))
 
 
 @router.post("/parts/{pid}")

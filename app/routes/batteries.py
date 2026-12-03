@@ -22,14 +22,17 @@ def _cells(data: dict) -> list[float]:
 
 
 @router.get("/batteries")
-def batteries(request: Request, status: str = "", drone: str = ""):
+def batteries(request: Request, status: str = "", drone: str = "", q: str = ""):
     v = ctx(request).vault
     rows = v.batteries()
     if status:
         rows = [b for b in rows if b["status"] == status]
     if drone:
         rows = [b for b in rows if drone in (b.get("drones") or [])]
-    return page(request, "batteries.html", batteries=rows, status=status, drone=drone, statuses=BATTERY_STATUSES,
+    if q:
+        ql = q.lower()
+        rows = [b for b in rows if ql in f"{b['id']} {b.get('brand') or ''} {b.get('chemistry') or ''} {b.get('notes') or ''}".lower()]
+    return page(request, "batteries.html", batteries=rows, status=status, drone=drone, q=q, statuses=BATTERY_STATUSES,
                 chemistries=BATTERY_CHEMISTRIES)
 
 

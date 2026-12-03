@@ -5,9 +5,9 @@
 <form class="inline" method="get" action="/repairs">
   <label>Status <select name="status" onchange="this.form.submit()"><option value="">all</option>{% for s in statuses %}<option value="{{ s }}" {{ 'selected' if s == status }}>{{ s }}</option>{% endfor %}</select></label>
   <label>Drone <select name="drone" onchange="this.form.submit()"><option value="">all</option>{% for d in drones %}<option value="{{ d.key }}" {{ 'selected' if d.key == drone }}>{{ d.name }}</option>{% endfor %}</select></label>
-  <noscript><button type="submit">Filter</button></noscript>
+  <label>Text <input name="q" value="{{ q }}" style="width:9rem"></label><button type="submit">Filter</button>
 </form>
 {% if repairs %}<div class="tbl"><table><tr><th>ID</th><th>Drone</th><th>Title</th><th>Status</th><th>Opened</th><th>Closed</th><th>Parts</th></tr>
 {% for r in repairs %}<tr><td><a href="/repairs/{{ r.id }}">{{ r.id }}</a></td><td><a href="/drone/{{ r.drone }}">{{ r.drone }}</a></td><td>{{ r.title }}</td><td><span class="badge {{ r.status|badge }}">{{ r.status }}</span></td><td>{{ r.meta.opened }}</td><td>{{ r.meta.closed or '' }}</td><td class="small">{% for p in r.parts %}<a href="/parts/{{ p }}">{{ p }}</a>{{ ', ' if not loop.last }}{% endfor %}</td></tr>{% endfor %}
-</table></div>{% else %}<p class="muted">No repair tickets{% if status or drone %} match{% endif %}.</p>{% endif %}
+</table></div>{% else %}<p class="muted">No repair tickets{% if status or drone or q %} match{% endif %}.</p>{% endif %}
 {% endblock %}

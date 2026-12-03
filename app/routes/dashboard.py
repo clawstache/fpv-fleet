@@ -64,6 +64,13 @@ def dashboard(request: Request):
                 seed_missing=seed.missing(c.vault), commits=c.vault.last_commits(6), runner=c.runner)
 
 
+@router.get("/drones")
+def drones_list(request: Request):
+    """The drone cards on their own, without the rest of the dashboard."""
+    c = ctx(request)
+    return page(request, "drones.html", cards=[drone_card(c, d) for d in c.vault.drones()], usb=usb_ports())
+
+
 @router.get("/healthz")
 async def healthz():
     # Touches nothing and stays on the event loop, so it answers even while every worker thread is busy.

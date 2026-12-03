@@ -5,22 +5,23 @@
 <form class="inline" method="get" action="/batteries">
   <label>Status <select name="status" onchange="this.form.submit()"><option value="">all</option>{% for s in statuses %}<option value="{{ s }}" {{ 'selected' if s == status }}>{{ s }}</option>{% endfor %}</select></label>
   <label>Drone <select name="drone" onchange="this.form.submit()"><option value="">all</option>{% for d in drones %}<option value="{{ d.key }}" {{ 'selected' if d.key == drone }}>{{ d.name }}</option>{% endfor %}</select></label>
+  <label>Text <input name="q" value="{{ q }}" style="width:9rem"></label><button type="submit">Filter</button>
 </form>
 {% if batteries %}<div class="tbl"><table><tr><th>Pack</th><th>Chem</th><th>Status</th><th class="num">Cycles</th><th>Last IR per cell (mΩ)</th><th>Care</th><th>Drones</th><th></th></tr>
 {% for b in batteries %}<tr><td><a href="/batteries/{{ b.id }}">{{ b.id }}</a><div class="small muted">{{ b.cells }}S {{ b.capacity_mah }} mAh {{ b.brand or '' }}</div></td><td>{{ b.chemistry }}</td><td><span class="badge {{ b.status|badge }}">{{ b.status }}</span></td><td class="num">{{ b.cycles }}</td>
 <td>{% if b.last_ir %}{% for c in b.last_ir.cells %}<span class="cell {{ 'hi' if b.ir_flags[loop.index0] }}">{{ c }}</span>{% endfor %}<div class="small muted">{{ b.last_ir.date }}</div>{% else %}<span class="muted">—</span>{% endif %}</td>
 <td>{% for f in b.care %}<span class="badge {{ f.level|badge }}">{{ f.text }}</span> {% endfor %}</td><td class="small">{{ b.drones|join(', ') }}</td>
 <td><a class="btn small" href="/flights/new?battery={{ b.id }}{% if b.drones %}&drone={{ b.drones[0] }}{% endif %}">Log flight</a></td></tr>{% endfor %}
-</table></div>{% else %}<p class="muted">No packs yet.</p>{% endif %}
+</table></div>{% else %}<p class="muted">No packs{% if status or drone or q %} match{% else %} yet{% endif %}.</p>{% endif %}
 <p class="small muted">IR highlight: cell &gt; 1.5× pack median or &gt; 25 mΩ (LiPo/LiHV).</p>
-<h2>Add pack</h2>
+<h2 id="add">Add pack</h2>
 <form class="stack" method="post" action="/batteries">
   <label>Label on the pack (id) <input name="id" required placeholder="6S-1300-A"></label>
   <div class="row"><label>Cells <input name="cells" type="number" min="1" max="12" value="6" style="width:5rem"></label><label>Capacity mAh <input name="capacity_mah" type="number" value="1300" style="width:7rem"></label>
   <label>Chemistry <select name="chemistry">{% for c in chemistries %}<option>{{ c }}</option>{% endfor %}</select></label></div>
   <label>Brand <input name="brand"></label>
   <label>Bought <input name="bought" type="date"></label>
-  <label>Compatible drones (comma-separated keys) <input name="drones" placeholder="drone-key, other-key" list="dkeys"></label>
+  <label>Compatible drones (comma-separated keys) <input name="drones" value="{{ drone }}" placeholder="drone-key, other-key" list="dkeys"></label>
   <datalist id="dkeys">{% for d in drones %}<option value="{{ d.key }}">{% endfor %}</datalist>
   <label>Cycles so far <input name="cycles" type="number" value="0"></label>
   <label>Notes <input name="notes"></label>

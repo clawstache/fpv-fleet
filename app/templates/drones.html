@@ -1,0 +1,9 @@
+{% extends "base.html" %}
+{% block title %}Drones{% endblock %}
+{% block content %}
+<div class="row"><h1 class="grow">Drones</h1><span class="usb">{% include "_usb.html" %}</span><a class="btn" href="/qr?kind=drone">QR labels</a></div>
+{% if not cards %}<div class="warnbox">No drones yet. Add them to <code>fleet.json</code> in the vault (schema in the README). <a href="/setup">Setup</a> shows what the app sees.</div>{% endif %}
+<div class="cards">
+{% include "_drone_cards.html" %}
+</div>
+{% endblock %}

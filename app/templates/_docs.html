@@ -1,0 +1,48 @@
+{# Reference docs: type filter, doc cards and the upload form. Imported as macros by part.html and drone.html. #}
+
+{% macro doc_filter(view, base, anchor='') %}
+{% if view.counts|length > 1 or view.active %}
+{% set sep = '&' if '?' in base else '?' %}
+<nav class="doc-filter row" aria-label="Show docs of one type">
+  <a class="btn small {{ 'primary' if not view.active }}" href="{{ base }}{{ anchor }}">all <span class="n">{{ view.total }}</span></a>
+  {% for t, n in view.counts %}<a class="btn small {{ 'primary' if view.active == t }}" href="{{ base }}{{ sep }}doc_type={{ t }}{{ anchor }}">{{ t }} <span class="n">{{ n }}</span></a>{% endfor %}
+</nav>
+{% endif %}
+{% endmacro %}
+
+{% macro doc_error(view) %}
+{% if view.error %}<div class="err small">The reference docs could not be read: {{ view.error }}. Fix or restore the <code>docs.yaml</code> under <code>docs/</code> in the vault; the files themselves are untouched.</div>{% endif %}
+{% endmacro %}
+
+{% macro doc_card(d, manage=false, next='', owner='') %}
+  <figure class="doc" data-doc-type="{{ d.type }}">
+    {% if d.is_image %}<a class="thumb" href="{{ d.url }}" target="_blank" rel="noopener"><img loading="lazy" decoding="async" src="{{ d.url }}" alt="{{ d.caption or d.name }}"></a>
+    {% else %}<a class="thumb file" href="{{ d.url }}" target="_blank" rel="noopener"><span class="kind">{{ 'PDF' if d.media == 'application/pdf' else ('TXT' if d.media else 'FILE') }}</span><span class="small">open</span></a>{% endif %}
+    <figcaption>
+      <div><span class="badge info">{{ d.type }}</span> <strong>{{ d.caption or d.name }}</strong></div>
+      {% if owner %}<div class="small muted">{{ owner }}</div>{% endif %}
+      {% if d.revision_note %}<div class="rev small">Revision: {{ d.revision_note }}</div>{% endif %}
+      <div class="small muted">{{ d.name }}{% if d.size|filesize %} · {{ d.size|filesize }}{% endif %}{% if d.added %} · added {{ d.added }}{% endif %}{% if d.source_url|http_url %} · <a href="{{ d.source_url|http_url }}" target="_blank" rel="noopener noreferrer">where it came from</a>{% endif %}</div>
+      {% if manage %}<form method="post" action="{{ d.delete_url }}" data-confirm="Delete {{ d.name }}? The file leaves the vault folder but stays in its git history." onsubmit="return confirm(this.dataset.confirm)">{% if next %}<input type="hidden" name="next" value="{{ next }}">{% endif %}<button class="small danger" type="submit">Delete</button></form>{% endif %}
+    </figcaption>
+  </figure>
+{% endmacro %}
+
+{% macro doc_cards(docs, manage=false, next='') %}
+<div class="docs">
+{% for d in docs %}{{ doc_card(d, manage, next) }}{% endfor %}
+</div>
+{% endmacro %}
+
+{% macro doc_form(view, next='') %}
+<form class="stack" method="post" action="{{ view.upload_url }}" enctype="multipart/form-data">
+  {% if next %}<input type="hidden" name="next" value="{{ next }}">{% endif %}
+  <label>File <input type="file" name="file" accept=".png,.jpg,.jpeg,.gif,.webp,.avif,.pdf,.txt,.md,image/*,application/pdf,text/plain" required></label>
+  <label>Type <select name="type">{% for t in view.types %}<option value="{{ t }}">{{ t }}</option>{% endfor %}</select></label>
+  <label>Caption <input name="caption" placeholder="what it shows"></label>
+  <label>Source URL <input name="source_url" type="url" placeholder="web address of the page it came from"></label>
+  <label>Revision note <input name="revision_note" placeholder="hardware revision it was drawn for; checked on this board?"></label>
+  <button class="primary" type="submit">Add doc (one commit in the vault)</button>
+  <p class="small muted">png, jpg, gif, webp, avif, pdf, txt or md; {{ view.max_mb }} MB at most. HTML and SVG are refused.</p>
+</form>
+{% endmacro %}

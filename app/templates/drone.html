@@ -1,4 +1,5 @@
 {% extends "base.html" %}
+{% import "_docs.html" as docui %}
 {% block title %}{{ d.name }}{% endblock %}
 {% block content %}
 <div class="row">
@@ -8,6 +9,7 @@
   {% if drift %}<a class="badge bad" href="/drone/{{ key }}?tab=config">switch drift</a>{% endif %}
   <a class="btn small" href="/flights/new?drone={{ key }}">Log flight</a>
   <a class="btn small" href="/repairs/new?drone={{ key }}">New repair</a>
+  <a class="btn small" href="{{ blackbox_url }}" target="_blank" rel="noopener" title="{{ blackbox_credit }}: opens in a new tab, runs in your browser, logs are not uploaded">Blackbox analysis ↗</a>
 </div>
 <div class="sub mono small">{{ d.key }} · {{ (dump.board_name if dump else d.board_name) or '?' }}{% if dump %} · BF {{ dump.version }} ({{ dump.mcu }}){% endif %}{% if dump and dump.craft_name %} · craft "{{ dump.craft_name }}"{% endif %}{% if snaps %} · snapshot {{ snaps[0].time|age }}{% endif %}</div>
 {% if dirty %}<div class="warnbox small">Note has uncommitted changes in the vault (<code>{{ dirty }}</code>) — edits from the app will be refused (409) until they are committed.
@@ -17,6 +19,13 @@
 
 {# ------------------------------------------------------------------ overview #}
 {% if tab == 'overview' %}
+{% if docs.total or docs.error %}<section id="docs">
+  <div class="row"><h2 class="grow">Reference docs <span class="muted small">({{ docs.total }})</span></h2><a class="btn small" href="/drone/{{ key }}?tab=docs">Add / manage</a></div>
+  {{ docui.doc_error(docs) }}
+  {{ docui.doc_filter(docs, '/drone/' ~ key, '#docs') }}
+  <div class="docs compact">{% for g in docs.groups %}{% for d in g.docs %}{{ docui.doc_card(d, false, '', g.part.name if g.part else 'whole drone') }}{% endfor %}{% endfor %}</div>
+</section>{% endif %}
+{% if sessions %}<p class="small"><a href="/drone/{{ key }}?tab=tunes">{{ sessions|length }} saved tuning session{{ 's' if sessions|length != 1 }}</a>, newest {{ sessions[0].saved.strftime('%Y-%m-%d') if sessions[0].saved else sessions[0].file }}</p>{% endif %}
 <div class="split">
   <div class="note">{{ overview_md|md }}</div>
   <div>
@@ -78,6 +87,11 @@
   <h2>Rate profiles</h2>
   <div class="tbl"><table><tr><th>#</th><th>Name</th><th>RC rate R/P/Y</th><th>Expo</th><th>Thr limit</th><th>thr_expo</th></tr>{% for rp in rateprofiles %}<tr><td>{{ rp.index }}{% if rp.index == dump.active_rateprofile %} ●{% endif %}</td><td>{{ rp.name }}</td><td class="mono">{{ rp.rc_rate }}</td><td class="mono">{{ rp.expo }}</td><td class="mono">{{ rp.throttle_limit }}</td><td class="mono">{{ rp.thr_expo }}</td></tr>{% endfor %}</table></div>
 
+  {% if raw_values %}<details><summary>PIDs, filters and rates: every value in the latest dump</summary>
+  <p class="small muted">Only what <code>diff all</code> lists, so only values that differ from the firmware defaults.</p>
+  {% for g in raw_values %}<h3>{{ g.title }}</h3><div class="tbl"><table>{% for name, value in g.rows %}<tr><td class="mono">{{ name }}</td><td class="mono">{{ value }}</td></tr>{% endfor %}</table></div>{% endfor %}
+  </details>{% endif %}
+
   {% if components %}<h2>Component settings</h2>
   {% for p in components %}<h3><a href="/parts/{{ p.id }}">{{ p.name }}</a></h3><dl class="kv">{% for k, v in p.components.items() %}<dt>{{ k }}</dt><dd>{{ v }}</dd>{% endfor %}</dl>{% endfor %}{% endif %}
 
@@ -124,7 +138,7 @@
 
 {# ------------------------------------------------------------------ batteries #}
 {% elif tab == 'batteries' %}
-<div class="row"><h2 class="grow">Compatible packs</h2><a class="btn small" href="/batteries">All batteries</a></div>
+<div class="row"><h2 class="grow">Compatible packs</h2><a class="btn small" href="/batteries?drone={{ key }}#add">Add pack</a><a class="btn small" href="/batteries">All batteries</a></div>
 {% if batteries %}<div class="tbl"><table><tr><th>Pack</th><th>Status</th><th class="num">Cycles</th><th>Last IR (mΩ)</th><th></th></tr>{% for b in batteries %}<tr><td><a href="/batteries/{{ b.id }}">{{ b.id }}</a> <span class="muted small">{{ b.cells }}S {{ b.capacity_mah }} mAh</span></td><td><span class="badge {{ b.status|badge }}">{{ b.status }}</span></td><td class="num">{{ b.cycles }}</td><td>{% if b.last_ir %}{% for c in b.last_ir.cells %}<span class="cell {{ 'hi' if b.ir_flags[loop.index0] }}">{{ c }}</span>{% endfor %}{% else %}—{% endif %}</td><td><a class="btn small" href="/flights/new?drone={{ key }}&battery={{ b.id }}">Log flight</a></td></tr>{% endfor %}</table></div>
 {% else %}<p class="muted">No packs list <code>{{ key }}</code> in their <code>drones:</code>. <a href="/batteries">Add one</a>.</p>{% endif %}
 
@@ -146,9 +160,39 @@
 <h2>Photos</h2>
 <form class="stack" method="post" action="/drone/{{ key }}/photos" enctype="multipart/form-data">
   <label>Photo <input type="file" name="photo" accept="image/*" capture="environment" required></label>
-  <label>Tie to repair <select name="repair"><option value="">—</option>{% for r in repairs %}<option value="{{ r.id }}">{{ r.id }} {{ r.title }}</option>{% endfor %}</select></label>
+  <label>Tie to repair <select name="repair"><option value="">—</option>{% for r in repairs %}<option value="{{ r.id }}">{{ r.id }} {{ r.title }}{% if not r.is_open %} ({{ r.status }}){% endif %}</option>{% endfor %}</select></label>
   <label>Caption <input name="caption"></label>
   <button class="primary" type="submit">Upload (commits to photos/{{ key }}/)</button></form>
-{% if photos %}<div class="qr-grid" style="margin-top:.8rem">{% for ph in photos %}<a href="/photos/{{ key }}/{{ ph|urlq }}"><img src="/photos/{{ key }}/{{ ph|urlq }}" alt="{{ ph }}" style="width:100%;border-radius:8px"><div class="small muted">{{ ph }}</div></a>{% endfor %}</div>{% endif %}
+{% if photos %}<div class="qr-grid" style="margin-top:.8rem">{% for ph in photos %}<a href="/photos/{{ key }}/{{ ph|urlq }}"><img loading="lazy" src="/photos/{{ key }}/{{ ph|urlq }}" alt="{{ captions.get(ph) or ph }}" style="width:100%;border-radius:8px">{% if captions.get(ph) %}<div class="small">{{ captions.get(ph) }}</div>{% endif %}<div class="small muted">{{ ph }}</div></a>{% endfor %}</div>{% endif %}
+
+{# ------------------------------------------------------------------ reference docs #}
+{% elif tab == 'docs' %}
+{% set here = '/drone/' ~ key ~ '?tab=docs' %}
+<div class="row"><h2 class="grow">Reference docs <span class="muted small">pinouts, wiring, schematics, manuals, datasheets</span></h2></div>
+{{ docui.doc_error(docs) }}
+{{ docui.doc_filter(docs, here) }}
+{% if docs.total and not docs.shown %}<p class="muted">No {{ docs.active }} docs.</p>{% endif %}
+{% for g in docs.groups if g.part and g.docs %}
+<h3><a href="/parts/{{ g.part.id }}#docs">{{ g.part.name }}</a> <span class="badge muted">{{ g.part.category }}</span> <span class="badge {{ g.part.status|badge }}">{{ g.part.status }}</span> <span class="small muted mono">{{ g.part.id }}</span></h3>
+{{ docui.doc_cards(g.docs, true, here) }}
+{% endfor %}
+{% set own = docs.groups[-1].docs %}
+<h3>Whole drone</h3>
+{% if own %}{{ docui.doc_cards(own, true, here) }}{% elif not docs.active %}<p class="muted">Nothing attached to the drone itself yet (build photos, the wiring plan, a frame manual…).</p>{% endif %}
+<details {{ 'open' if not docs.total }}><summary>Add a doc to this drone</summary>{{ docui.doc_form(docs, here) }}</details>
+<h3>Docs of a single part</h3>
+<p class="small muted">A pinout or manual belongs to the board it describes, so it follows the part when you move it to another drone. Add it on the part's page; it then shows up here too.</p>
+{% if own_parts %}<div class="row">{% for p in own_parts %}<a class="btn small" href="/parts/{{ p.id }}#docs">{{ p.name }} <span class="muted">{{ p.category }}</span></a>{% endfor %}</div>{% else %}<p class="muted">No parts are assigned to this drone. <a href="/drone/{{ key }}?tab=parts">Build sheet</a></p>{% endif %}
+
+{# ------------------------------------------------------------------ saved tuning sessions #}
+{% elif tab == 'tunes' %}
+<h2>Saved tuning sessions</h2>
+{% if sessions %}<div class="tbl"><table><tr><th>Saved (UTC)</th><th>Name</th><th class="num">Stage</th><th class="num">Test flights</th><th>File</th></tr>
+{% for s in sessions %}<tr><td><a href="/drone/{{ key }}/tunes/{{ s.file|urlq }}">{{ s.saved.strftime('%Y-%m-%d %H:%M') if s.saved else s.file }}</a></td><td>{{ s.name or '—' }}</td><td class="num">{{ s.stage + 1 if s.stage is number else '' }}</td><td class="num">{{ s.tests if s.tests is not none else '' }}</td><td class="small mono">{{ s.file }}</td></tr>{% endfor %}
+</table></div>{% else %}<p class="muted">No saved sessions for this drone.</p>{% endif %}
+<p class="small muted">Sessions are JSON files in <code>tunes/{{ key }}/</code>, written through <code>POST /api/drones/{{ key }}/tunes</code>. They are listed here read-only; flight logs are never part of them.</p>
+<h2>Blackbox analysis</h2>
+{% include "_blackbox.html" %}
+<p class="small muted">Logs attached to a flight are on the <a href="/drone/{{ key }}?tab=flights">Flights</a> tab: download one there and open it in the analyser. The PID, filter and rate values of the latest snapshot are on the <a href="/drone/{{ key }}?tab=config">Config</a> tab.</p>
 {% endif %}
 {% endblock %}

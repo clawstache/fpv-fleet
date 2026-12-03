@@ -14,6 +14,7 @@ header.top .brand{font-weight:700;color:var(--fg);margin-right:.3rem;white-space
 nav.main{display:flex;gap:.1rem;overflow-x:auto;flex:1;scrollbar-width:none}
 nav.main a{padding:.5rem .6rem;border-radius:8px;color:var(--fg2);white-space:nowrap;min-height:var(--tap);display:inline-flex;align-items:center}
 nav.main a.on,nav.main a:hover{background:var(--bg3);color:var(--fg);text-decoration:none}
+@media(min-width:900px){nav.main{flex-wrap:wrap;overflow:visible}}
 header form.search{display:flex;gap:.3rem}
 header form.search input{width:9rem}
 main{max-width:1200px;margin:0 auto;padding:.8rem}
@@ -86,12 +87,44 @@ td.num,th.num{text-align:right;white-space:nowrap}
 .qr-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(200px,1fr));gap:.8rem}
 .qr{background:#fff;color:#000;border-radius:8px;padding:.6rem;text-align:center;break-inside:avoid}
 .qr img,.qr svg{width:100%;max-width:170px;height:auto}
-.qr .l{font-weight:700;font-size:.95rem;margin-top:.3rem;word-break:break-word}.qr .s{font-size:.78rem;color:#333}
+.qr .l{font-weight:700;font-size:.95rem;margin-top:.3rem;word-break:break-word}.qr .l a{color:inherit}.qr .s{font-size:.78rem;color:#333}
 .usb{font-size:.9rem}
 .sticky-actions{position:sticky;bottom:0;background:var(--bg2);border-top:1px solid var(--line);padding:.5rem .8rem;display:flex;gap:.5rem;justify-content:flex-end}
 footer{color:var(--muted);font-size:.8rem;text-align:center;padding:1.5rem 0}
+footer a{color:inherit;text-decoration:underline}
 details summary{cursor:pointer;min-height:var(--tap);display:flex;align-items:center;color:var(--fg2)}
 .spinner{display:inline-block;width:1rem;height:1rem;border:2px solid var(--line);border-top-color:var(--acc);border-radius:50%;animation:sp .8s linear infinite;vertical-align:middle}
 @keyframes sp{to{transform:rotate(360deg)}}
 @media print{header.top,footer,.no-print{display:none}body{background:#fff;color:#000}main{max-width:none}.qr{border:1px solid #ccc}}
 @media(max-width:640px){html{font-size:15px}main{padding:.6rem}.cards{grid-template-columns:1fr}header form.search input{width:7rem}}
+/* reference docs: a grid of cards, each a thumbnail (or a file tile) over its details */
+.doc-filter{margin:.2rem 0 .7rem}
+.doc-filter .n{opacity:.7;font-weight:400}
+.docs{display:grid;grid-template-columns:repeat(auto-fill,minmax(230px,1fr));gap:.8rem;margin:.4rem 0 .8rem}
+.doc{margin:0;background:var(--bg2);border:1px solid var(--line);border-radius:var(--r);overflow:hidden;display:flex;flex-direction:column}
+.doc .thumb{display:flex;align-items:center;justify-content:center;height:170px;background:var(--bg3);border-bottom:1px solid var(--line)}
+.doc .thumb img{width:100%;height:100%;object-fit:contain;background:#fff}
+.doc .thumb.file{flex-direction:column;gap:.2rem;color:var(--fg2)}
+.doc .thumb.file:hover{text-decoration:none;color:var(--fg)}
+.doc .thumb .kind{font-size:1.6rem;font-weight:700;letter-spacing:.06em}
+.doc figcaption{padding:.55rem .7rem;display:grid;gap:.3rem;word-break:break-word}
+.doc .rev{color:var(--warn)}
+.docs.compact{grid-template-columns:repeat(auto-fill,minmax(170px,1fr))}
+.docs.compact .thumb{height:110px}
+.extlink{display:flex;flex-wrap:wrap;gap:.6rem;align-items:center;margin:.6rem 0}
+.extlink span{flex:1;min-width:14rem}
+/* light theme: the footer button stores the choice in this browser */
+:root{color-scheme:dark}
+:root[data-theme=light]{color-scheme:light;--bg:#f4f5f7;--bg2:#fff;--bg3:#e8ebf0;--fg:#171a20;--fg2:#4d5563;--line:#cdd2db;--acc:#0b62c4;--ok:#16803f;--warn:#9a5b00;--bad:#c62536;--info:#2f55c4;--muted:#6b7280}
+[data-theme=light] .flash{background:#e2f6e9;color:#0f4d27}
+[data-theme=light] .err{background:#fde7ea;color:#7a1220}
+[data-theme=light] .warnbox{background:#fdf0d9;color:#6b4200}
+[data-theme=light] .badge.ok{background:#dcf4e5;color:#0f5a2c;border-color:#9bd6b1}
+[data-theme=light] .badge.warn{background:#fcecc9;color:#6f4500;border-color:#e2bd6c}
+[data-theme=light] .badge.bad{background:#fde0e3;color:#8f1626;border-color:#eda3ab}
+[data-theme=light] .badge.info{background:#e1e9fd;color:#213f96;border-color:#a9bdf0}
+[data-theme=light] .btn.primary,[data-theme=light] button.primary{color:#fff}
+[data-theme=light] .btn.danger,[data-theme=light] button.danger{color:#a11a29}
+[data-theme=light] .diff .add{background:#dcf4e5;color:#0f4d27}
+[data-theme=light] .diff .del{background:#fde0e3;color:#7a1220}
+[data-theme=light] .cell.hi{background:#fde0e3;color:#8f1626}

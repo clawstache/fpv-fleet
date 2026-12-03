@@ -1,5 +1,5 @@
 """Drone page: overview, config (snapshots/diff/lint/ports/remap), issues, changelog, BOM,
-batteries, flights, checklists, files & photos."""
+batteries, flights, checklists, files & photos, reference docs, saved tuning sessions."""
 from __future__ import annotations
 
 from pathlib import Path
@@ -8,13 +8,15 @@ from fastapi import APIRouter, Request
 from fastapi.responses import PlainTextResponse
 from starlette.datastructures import UploadFile
 
-from .. import bfparse
+from .. import bfparse, tunes
 from ..vault import BadInput, NotFound, parse_ports_section, parse_sections
 from ..vault import PHOTO_EXT, UPLOAD_MAX_BYTES
-from ..web import Fields, Multipart, ctx, fragment, is_htmx, page, redirect, user_file_response
+from ..web import Fields, Multipart, ctx, fragment, is_htmx, page, redirect, safe_next, user_file_response
+from .docs import docs_view
 
 router = APIRouter()
-TABS = ["overview", "config", "issues", "changelog", "repairs", "parts", "batteries", "flights", "checklists", "files"]
+TABS = ["overview", "config", "issues", "changelog", "repairs", "parts", "batteries", "flights", "checklists", "files",
+        "docs", "tunes"]
 
 
 def _common(c, key: str) -> dict:
@@ -50,6 +52,8 @@ def drone_page(request: Request, key: str, tab: str = "overview"):
     if tab == "overview":
         # whole note minus Open issues / Changelog (they have their own tabs)
         extra["overview_md"] = overview_md(text)
+        extra["docs"] = docs_view(v, "drones", key, request.query_params.get("doc_type", ""))
+        extra["sessions"] = tunes.saved_sessions(v, key)
         extra["bom"] = v.bom(key)
         extra["components"] = [p for p in v.parts() if p.get("drone") == key and p.get("components")]
         extra["ports"] = bfparse.port_map(k["dump"], parse_ports_section(text)) if k["dump"] else [
@@ -58,6 +62,7 @@ def drone_page(request: Request, key: str, tab: str = "overview"):
         extra["key_settings"] = bfparse.key_settings(k["dump"]) if k["dump"] else []
         extra["ports"] = bfparse.port_map(k["dump"], parse_ports_section(text)) if k["dump"] else []
         extra["rateprofiles"] = k["dump"].rateprofile_summary() if k["dump"] else []
+        extra["raw_values"] = _raw_values(k["dump"]) if k["dump"] else []
         extra["components"] = [p for p in v.parts() if p.get("drone") == key and p.get("components")]
         a = request.query_params.get("a")
         b = request.query_params.get("b")
@@ -83,8 +88,51 @@ def drone_page(request: Request, key: str, tab: str = "overview"):
     elif tab == "files":
         extra["files"] = v.drone_files(key)
         extra["photos"] = v.photos(key)
-        extra["repairs"] = v.open_repairs(key)
+        extra["captions"] = _captions(v, key)
+        extra["repairs"] = sorted(v.repairs(drone=key), key=lambda r: not r.is_open)   # open tickets first
+    elif tab == "docs":
+        extra["docs"] = docs_view(v, "drones", key, request.query_params.get("doc_type", ""))
+        extra["own_parts"] = [p for p in v.parts() if p.get("any_drone") == key]
+    elif tab == "tunes":
+        extra["sessions"] = tunes.saved_sessions(v, key)
     return page(request, "drone.html", tab=tab, tabs=TABS, **k, **extra)
+
+
+def _raw_values(dump) -> list[dict]:
+    """Every value the latest dump sets, grouped the way Betaflight scopes them: master settings,
+    then each PID profile and each rate profile. This is where the PID gains and filter settings are."""
+    groups = [{"title": "Master", "rows": sorted(dump.master.items())}]
+    groups += [{"title": f"PID profile {i}", "rows": sorted(vals.items())} for i, vals in sorted(dump.profiles.items())]
+    groups += [{"title": f"Rate profile {i}", "rows": sorted(vals.items())} for i, vals in sorted(dump.rateprofiles.items())]
+    return [g for g in groups if g["rows"]]
+
+
+def _captions(v, key: str) -> dict:
+    """Photo captions, or none when the captions file was edited into something else."""
+    try:
+        c = v.photo_captions(key)
+    except ValueError:
+        return {}
+    return c if isinstance(c, dict) else {}
+
+
+# ---- saved tuning sessions (read-only) -----------------------------------------------------------
+
+@router.get("/drone/{key}/tunes/{name}")
+def tune_session(request: Request, key: str, name: str):
+    c = ctx(request)
+    d = c.vault.drone(key)
+    s = tunes.load_session(c.vault, key, name)
+
+    def listed(field: str) -> list:
+        val = s.get(field)
+        return val if isinstance(val, list) else []
+    notes, checks = listed("notes"), listed("checks")
+    stages = [{"n": i + 1, "note": str(notes[i] or "") if i < len(notes) else "",
+               "checks": checks[i] if i < len(checks) and isinstance(checks[i], list) else []}
+              for i in range(max(len(notes), len(checks)))]
+    return page(request, "tune.html", d=d, key=key, file=name, s=s, stages=stages,
+                tests=[t for t in listed("tests") if isinstance(t, dict)])
 
 
 # ---- config ----------------------------------------------------------------------------------
@@ -214,7 +262,7 @@ def photo_upload(request: Request, key: str, f: Multipart):
     if len(data) > UPLOAD_MAX_BYTES:
         raise BadInput("photo larger than 25 MB")
     rel = ctx(request).vault.add_photo(key, up.filename, data, str(f.get("repair") or "") or None, str(f.get("caption") or ""))
-    return redirect(f"/drone/{key}?tab=files", f"saved {rel}")
+    return redirect(safe_next(f.get("next"), f"/drone/{key}?tab=files"), f"saved {rel}")
 
 
 @router.get("/photos/{key}/{name}")

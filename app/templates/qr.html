@@ -6,7 +6,7 @@
   <button class="small" onclick="window.print()">Print</button></div>
 <p class="small muted no-print">Codes point at <code>{{ base }}</code> (set <code>FLEET_BASE_URL</code> to pin the LAN address). Scanning opens the item's page with Log flight / Add IR buttons.</p>
 <div class="qr-grid">
-{% for i in items %}<div class="qr"><img src="/qr/{{ i.kind }}/{{ i.id|urlq }}.svg" alt="QR {{ i.id }}"><div class="l">{{ i.label }}</div><div class="s">{{ i.kind }} · {{ i.sub }}</div></div>{% endfor %}
+{% for i in items %}<div class="qr"><img src="/qr/{{ i.kind }}/{{ i.id|urlq }}.svg" alt="QR {{ i.id }}"><div class="l"><a href="{{ {'drone': '/drone/', 'battery': '/batteries/', 'part': '/parts/'}[i.kind] }}{{ i.id|urlq }}">{{ i.label }}</a></div><div class="s">{{ i.kind }} · {{ i.sub }}</div></div>{% endfor %}
 </div>
 {% if not items %}<p class="muted">Nothing to label yet.</p>{% endif %}
 {% endblock %}

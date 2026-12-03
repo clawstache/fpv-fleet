@@ -21,7 +21,7 @@ from starlette.exceptions import HTTPException as StarletteHTTPException
 from starlette.middleware.trustedhost import TrustedHostMiddleware
 
 from .config import ConfigError, Settings
-from .routes import api, batteries, dashboard, drones, flights, parts, repairs, snapshot
+from .routes import api, batteries, dashboard, docs, drones, flights, parts, repairs, snapshot
 from . import web
 from .vault import VaultError
 from .web import (COOKIE, STATIC, Ctx, client_id, cross_site_reason, error_response, is_exempt,
@@ -122,7 +122,7 @@ def create_app(settings: Settings | None = None) -> FastAPI:
         def ui_login():
             return ui_index() if settings.token else redirect('/')
 
-    for r in (dashboard, drones, repairs, parts, batteries, flights, snapshot):
+    for r in (dashboard, drones, docs, repairs, parts, batteries, flights, snapshot):
         app.include_router(r.router)
         app.include_router(r.router, prefix='/classic', include_in_schema=False)
     app.include_router(api.router)

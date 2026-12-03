@@ -1,3 +1,0 @@
-# Files left out of `git archive` (and therefore out of scripts/export-public.sh).
-# The browser end-to-end script needs a separately built UI checkout and private test data.
-scripts/e2e_smoke.py export-ignore

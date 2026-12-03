@@ -1,19 +1,26 @@
 """Repair tickets."""
 from __future__ import annotations
 
+import re
+
 from fastapi import APIRouter, Request
 
 from ..vault import REPAIR_STATUSES, BadInput
 from ..web import Fields, ctx, fragment, is_htmx, page, redirect
 
 router = APIRouter()
+# A photo tied to a ticket is recorded as a log line: photo `photos/<drone>/<file>` — caption
+PHOTO_LINE_RE = re.compile(r"photo `photos/([A-Za-z0-9][A-Za-z0-9._-]*)/([^`/\\]+)`(?: — ([^\n]*))?")
 
 
 @router.get("/repairs")
-def repairs(request: Request, status: str = "", drone: str = ""):
+def repairs(request: Request, status: str = "", drone: str = "", q: str = ""):
     v = ctx(request).vault
     rows = v.repairs(status or None, drone or None)
-    return page(request, "repairs.html", repairs=rows, status=status, drone=drone, statuses=REPAIR_STATUSES)
+    if q:
+        ql = q.lower()
+        rows = [r for r in rows if ql in f"{r.id} {r.title} {r.drone} {r.body}".lower()]
+    return page(request, "repairs.html", repairs=rows, status=status, drone=drone, q=q, statuses=REPAIR_STATUSES)
 
 
 @router.get("/repairs/new")
@@ -44,7 +51,8 @@ def repair(request: Request, rid: str):
     parts = {p["id"]: p for p in v.parts()}
     linked = [parts.get(p, {"id": p, "name": p, "status": "?"}) for p in r.parts]
     related = [p for p in v.parts() if p.get("repair") == rid and p["id"] not in r.parts]
-    photos = [l for l in r.body.splitlines() if "photo `photos/" in l]
+    photos = [{"drone": m.group(1), "name": m.group(2), "caption": (m.group(3) or "").strip()}
+              for m in PHOTO_LINE_RE.finditer(r.body)]
     return page(request, "repair.html", r=r, linked=linked, related=related, statuses=REPAIR_STATUSES,
                 all_parts=sorted(v.parts(), key=lambda p: p["name"].lower()), photos=photos,
                 total=sum((p.get("total") or 0) for p in linked + related if isinstance(p, dict)))

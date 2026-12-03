@@ -13,6 +13,8 @@
     <label>GPS → <select name="gps"><option value="">keep</option>{% for u in form.uarts.split(',') %}<option {{ 'selected' if u.strip()|upper == form.gps|upper }}>{{ u.strip()|upper }}</option>{% endfor %}</select></label>
     <label>ESC sensor → <select name="esc"><option value="">keep</option>{% for u in form.uarts.split(',') %}<option {{ 'selected' if u.strip()|upper == form.esc|upper }}>{{ u.strip()|upper }}</option>{% endfor %}</select></label>
     <label>SmartAudio/Tramp → <select name="vtx"><option value="">keep</option>{% for u in form.uarts.split(',') %}<option {{ 'selected' if u.strip()|upper == form.vtx|upper }}>{{ u.strip()|upper }}</option>{% endfor %}</select></label>
+    <label>Blackbox → <select name="blackbox"><option value="">keep</option>{% for u in form.uarts.split(',') %}<option {{ 'selected' if u.strip()|upper == (form.blackbox or '')|upper }}>{{ u.strip()|upper }}</option>{% endfor %}</select></label>
+    <label>Telemetry → <select name="telemetry"><option value="">keep</option>{% for u in form.uarts.split(',') %}<option {{ 'selected' if u.strip()|upper == (form.telemetry or '')|upper }}>{{ u.strip()|upper }}</option>{% endfor %}</select></label>
   </div>
   <div class="row"><button class="primary" type="submit">Generate</button><button type="submit" name="download" value="1">Download .txt</button></div>
 </form>

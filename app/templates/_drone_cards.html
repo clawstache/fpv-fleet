@@ -1,0 +1,23 @@
+{% for c in cards %}
+  <div class="card">
+    <div class="row"><h2 class="grow"><a href="/drone/{{ c.drone.key }}">{{ c.drone.name }}</a></h2>
+      {% if c.grounded %}<span class="badge bad">GROUNDED</span>{% endif %}
+      {% if c.flight_ready == 'not-ready' %}<span class="badge bad">not flight-ready</span>{% elif c.flight_ready == 'unrecorded' %}<span class="badge warn" title="commissioning checklist not recorded">no commissioning record</span>{% else %}<span class="badge ok">flight-ready</span>{% endif %}
+    </div>
+    <div class="sub mono">{{ c.fc }} · {{ c.fw }}</div>
+    <div class="sub">snapshot: {% if c.last_snapshot %}{{ c.last_snapshot|age }} ({{ c.snapshot_count }}){% else %}none{% endif %}</div>
+    <div class="row" style="margin-top:.5rem">
+      <a class="badge {{ 'warn' if c.issues_open else 'muted' }}" href="/drone/{{ c.drone.key }}?tab=issues">{{ c.issues_open }} open issue{{ 's' if c.issues_open != 1 }}</a>
+      {% for r in c.repairs_open %}<a class="badge {{ r.status|badge }}" href="/repairs/{{ r.id }}" title="{{ r.title }}">{{ r.id }} {{ r.status }}</a>{% endfor %}
+      {% if c.lint_red %}<a class="badge bad" href="/drone/{{ c.drone.key }}?tab=config">{{ c.lint_red }} lint red</a>{% endif %}
+      {% if c.lint_yellow %}<a class="badge warn" href="/drone/{{ c.drone.key }}?tab=config">{{ c.lint_yellow }} yellow</a>{% endif %}
+      {% if c.drift %}<a class="badge bad" href="/drone/{{ c.drone.key }}?tab=config">switch drift</a>{% endif %}
+      {% if c.bom_count %}<a class="badge muted" href="/drone/{{ c.drone.key }}?tab=parts">{{ c.bom_count }} parts</a>{% endif %}
+    </div>
+    <div class="row" style="margin-top:.6rem">
+      <a class="btn small" href="/flights/new?drone={{ c.drone.key }}">Log flight</a>
+      <a class="btn small" href="/repairs/new?drone={{ c.drone.key }}">New repair</a>
+      <a class="btn small" href="/drone/{{ c.drone.key }}?tab=config">Config</a>
+    </div>
+  </div>
+{% endfor %}

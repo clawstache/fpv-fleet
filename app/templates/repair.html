@@ -21,8 +21,12 @@
   {% for p in related %}<tr><td><a href="/parts/{{ p.id }}">{{ p.name }}</a> <span class="muted small">(repair: {{ r.id }})</span></td><td><span class="badge {{ p.status|badge }}">{{ p.status }}</span></td><td class="num">{{ p.total|money }}</td><td></td></tr>{% endfor %}</table></div>{% else %}<p class="muted">No parts linked.</p>{% endif %}
   <form class="inline" method="post" action="/repairs/{{ r.id }}/parts"><select name="part" style="max-width:18rem">{% for p in all_parts %}<option value="{{ p.id }}">{{ p.name }} ({{ p.status }})</option>{% endfor %}</select><button class="small" type="submit">Link</button> <a class="btn small" href="/parts/new?drone={{ r.drone }}&repair={{ r.id }}">New part for this repair</a></form>
   <h2>Photos</h2>
-  <p class="small"><a class="btn small" href="/drone/{{ r.drone }}?tab=files">Upload bench photo (ties to this ticket)</a></p>
-  {% if photos %}<ul class="small">{% for l in photos %}<li>{{ l[2:]|mdi }}</li>{% endfor %}</ul>{% endif %}
+  {% if photos %}<div class="qr-grid">{% for ph in photos %}<a href="/photos/{{ ph.drone }}/{{ ph.name|urlq }}"><img loading="lazy" src="/photos/{{ ph.drone }}/{{ ph.name|urlq }}" alt="{{ ph.caption or ph.name }}" style="width:100%;border-radius:8px">{% if ph.caption %}<div class="small">{{ ph.caption }}</div>{% endif %}<div class="small muted">{{ ph.name }}</div></a>{% endfor %}</div>{% else %}<p class="muted">No photos on this ticket.</p>{% endif %}
+  {% if r.drone %}<form class="stack" method="post" action="/drone/{{ r.drone }}/photos" enctype="multipart/form-data" style="margin-top:.6rem">
+    <input type="hidden" name="repair" value="{{ r.id }}"><input type="hidden" name="next" value="/repairs/{{ r.id }}">
+    <label>Bench photo <input type="file" name="photo" accept="image/*" capture="environment" required></label>
+    <label>Caption <input name="caption"></label>
+    <button type="submit">Upload to this ticket</button></form>{% endif %}
   <h2>Rename</h2>
   <form class="inline" method="post" action="/repairs/{{ r.id }}/title"><input name="title" value="{{ r.title }}" style="flex:1"><button class="small" type="submit">Save</button></form>
 </div>
